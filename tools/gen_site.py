@@ -178,8 +178,12 @@ def main():
         else:
             cid = {'Abkürzungsverzeichnis': 'abkuerzungen', 'Quellenverzeichnis': 'quellen'}.get(strip_tags(td), f'abschnitt{k}')
         strip = lambda t: html.unescape(re.sub(r'<[^>]+>', '', t))
-        nav.append(f' <a href="#{cid}"><span data-l="de">{html.escape(strip(td))}</span>'
-                   f'<span data-l="en">{html.escape(strip(te))}</span></a>')
+        # Im Seitenmenü ohne Kapitelnummer („6 Firmware installieren“ → „Firmware installieren“,
+        # „A Anhang“ → „Anhang“, „2.1 …“ / „A.1 …“ → „…“); die Überschriften behalten sie
+        nonum = lambda t: re.sub(r'^\s*(?:\d+|[A-Z])(?:\.\d+)+\s+', '', t) if '.' in t.split(' ', 1)[0] else \
+            (re.sub(r'^\s*(?:\d+|[A-Z])\s+', '', t) if mnum else t)
+        nav.append(f' <a href="#{cid}"><span data-l="de">{html.escape(nonum(strip(td)))}</span>'
+                   f'<span data-l="en">{html.escape(nonum(strip(te)))}</span></a>')
         # Unterkapitel (h3 „2.1 …“): ID für Sprünge, im Seitenmenü eingerückt darunter – je Sprache ein
         # eigener Eintrag, weil beide Sprachfassungen auf der Seite stehen (englische IDs mit -en)
         def subs(c, suf):
@@ -192,8 +196,8 @@ def main():
         cd, sd = subs(cd, '')
         ce, se = subs(ce, '-en')
         for (idd, tdd), (ide, tee) in zip(sd, se):
-            nav.append(f' <a class="subnav" data-l="de" href="#{idd}">{html.escape(tdd)}</a>'
-                       f'<a class="subnav" data-l="en" href="#{ide}">{html.escape(tee)}</a>')
+            nav.append(f' <a class="subnav" data-l="de" href="#{idd}">{html.escape(nonum(tdd))}</a>'
+                       f'<a class="subnav" data-l="en" href="#{ide}">{html.escape(nonum(tee))}</a>')
         body.append(f'<div class="grp"><h2 id="{cid}" class="coll" role="button" tabindex="0" aria-expanded="true">'
                     f'<span data-l="de">{td}</span><span data-l="en">{te}</span></h2>\n'
                     f'<section class="doc"><div data-l="de">\n{cd}\n</div><div data-l="en">\n{ce}\n</div></section></div>')
