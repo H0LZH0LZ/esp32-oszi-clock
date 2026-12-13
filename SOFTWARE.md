@@ -34,6 +34,9 @@ Diese Datei beschreibt, wie die Firmware aufgebaut ist. Für Verdrahtung und Geh
 | `fonts/Raleway-VF.ttf` | Quelle der Schrift (Raleway, variable Schrift), auch für die PDF-Dokumentation |
 | `fonts/OFL.txt` | Lizenz der Schrift (SIL Open Font License 1.1) |
 | `ESP32_OscilloscopeClock_v2.0/icon.h` | App-Symbol (`/icon.svg`, `/icon.png` 192 px) und `/manifest.json` für „Zum Startbildschirm hinzufügen“ – erzeugt mit `tools/gen_icon.py` (braucht Pillow) |
+| `ESP32S3_TDisplayClock/` | Display-Uhr für das LILYGO T-Display-S3 (ESP32-S3, 1,9″, 170 × 320): `ESP32S3_TDisplayClock.ino` (Display über LovyanGFX, Taster, WLAN mit Setup-WLAN, NTP, NVS), `render.h` (Zeichnen ohne Hardware: Helligkeitspuffer, Linien mit Leuchtschein, Text, Kalender, drei Ansichten), `config.h` (Pins, Startwerte), `keys.h`, `s3font.h` (Raleway als Bitmap) und `DataTable.h` (Kopie, `check_docs.py` prüft die Gleichheit) |
+| `tools/gen_s3font.py` | Erzeugt `ESP32S3_TDisplayClock/s3font.h` aus `fonts/Raleway-VF.ttf` (Light, 8 Bit Graustufen, Ziffern mit gleicher Breite) – braucht Pillow |
+| `tools/s3_preview.cpp` | Übersetzt `render.h` am PC und schreibt die Ansichten als Bilder: `g++ -O2 -std=c++17 -I ESP32S3_TDisplayClock tools/s3_preview.cpp -o s3_preview` |
 | `platformio.ini` | Alternative zur Arduino IDE |
 
 ## Aufgabenteilung auf die beiden Kerne

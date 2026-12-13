@@ -84,6 +84,9 @@ sind Screenshots der Seite. Fotos des fertigen Geräts folgen nach dem Bau des P
 - Eine Firmware für alle Oszilloskope: Das Profil DIGITAL (Standard) bzw. ANALOG wird im Betrieb
   per BOOT-Taster umgeschaltet und bleibt gespeichert. Getestet werden soll an Tektronix TDS3012,
   HP 54200A und Digilent Analog Discovery 2.
+- **Neu: Display-Uhr für das LILYGO T-Display-S3** ([`ESP32S3_TDisplayClock/`](ESP32S3_TDisplayClock/)): dieselbe Uhr ohne Oszilloskop auf dem
+  1,9″-Display des ESP32-S3 – drei Ansichten (quer, quer mit Monatskalender, hoch) und fünf Leuchtfarben, umschaltbar mit den
+  beiden Tastern, Installation im Browser (Doku Abschnitt 6.5).
 
 ### Schnellstart (Arduino IDE 2.x)
 Am einfachsten geht es ohne Arduino-Software: [Firmware installieren](https://h0lzh0lz.github.io/ESP32_OscilloscopeClock/#kap6) schreibt die fertige Firmware direkt im Browser auf den ESP32 (Chrome/Edge am PC). Die Arduino IDE braucht man nur, wenn man die Firmware selbst ändern will:

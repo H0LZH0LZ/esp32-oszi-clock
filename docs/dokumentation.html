@@ -42,6 +42,7 @@ figcaption{font-size:8.8pt;color:#555;margin-top:1.2mm}
 /* Bilder, Tabellen und Kästen zwischen nummerierten Schritten: bündig mit dem Schritttext statt mit der Nummer */
 .step~:is(figure,.two,.note,.warn,table,pre,p):has(~.step){margin-left:10mm}   /* alles zwischen erstem und letztem Schritt einer Folge */
 .step~table:has(~.step){width:calc(100% - 10mm)}   /* sonst ragt die Tabelle über den Rand und Chrome verkleinert die ganze Seite */
+.step~.flush{margin-left:0!important}.step~table.flush{width:100%!important}   /* nach dem Ende einer Schrittfolge (Kapitel 6.4/6.5 vor den Schritten in Kapitel 7) */
 .cover{height:250mm;display:flex;flex-direction:column;justify-content:center;text-align:center;break-after:page}
 .cover h1{font-size:30pt}
 .cover .sub{font-size:13pt;color:#444;margin-bottom:8mm}
@@ -89,7 +90,7 @@ h3+ul>li:nth-child(2),h3+ol>li:nth-child(2),li:last-child{break-before:avoid}
   <li><span class="tn">3</span>Stand der Technik<div class="tsub">3.1 Die ursprüngliche Oscilloscope Clock · 3.2 Neu in Version 2.0</div></li>
   <li><span class="tn">4</span>Teileliste und Werkzeug<div class="tsub">4.1 Werkzeug</div></li>
   <li><span class="tn">5</span>Aufbauanleitung Schritt für Schritt<div class="tsub">5.1 Gehäuse vorbereiten · 5.2 Kabel und Buchsen einbauen · 5.3 Breakout-Board einbauen · 5.4 Verdrahten · 5.5 Prüfen vor dem ersten Einschalten</div></li>
-  <li><span class="tn">6</span>Firmware installieren<div class="tsub">6.1 Ohne Arduino-Software: im Browser · 6.2 Mit Arduino Cloud (app.arduino.cc) · 6.3 Mit der Arduino IDE 2.x · 6.4 Partitionsschema: zwei Varianten</div></li>
+  <li><span class="tn">6</span>Firmware installieren<div class="tsub">6.1 Ohne Arduino-Software: im Browser · 6.2 Mit Arduino Cloud (app.arduino.cc) · 6.3 Mit der Arduino IDE 2.x · 6.4 Partitionsschema: zwei Varianten · 6.5 Display-Uhr für das LILYGO T-Display-S3</div></li>
   <li><span class="tn">7</span>Erste Inbetriebnahme</li>
   <li><span class="tn">8</span>Oszilloskop einstellen<div class="tsub">8.1 Anschließen · 8.2 Grundeinstellung Schritt für Schritt · 8.3 X/Y-Betrieb am digitalen Oszilloskop · 8.4 Helligkeit der Zeiger abgleichen · 8.5 Typische Bildfehler beim Einstellen · 8.6 Beispiele für einzelne Geräte (andere sinngemäß)</div></li>
   <li><span class="tn">9</span>Bedienung<div class="tsub">9.1 Webinterface · 9.2 OLED-Anzeige · 9.3 BOOT-Taster</div></li>
@@ -856,17 +857,39 @@ neue Version die ZIP-Datei erneut herunterladen und importieren.</p>
  <li>Seriellen Monitor auf <b>115200 Baud</b> stellen – dort erscheinen dieselben Meldungen wie im Debug-Bereich des Webinterfaces.</li>
 </ol>
 <h3>6.4 Partitionsschema: zwei Varianten</h3>
-<table style="break-inside:avoid">
+<table class="flush" style="break-inside:avoid">
  <tr><th>Variante</th><th>Arduino IDE: Partition Scheme</th><th>PlatformIO</th><th>Programmspeicher</th></tr>
  <tr><td><b>A – Huge APP</b> (empfohlen)</td><td>„Huge APP (3MB No OTA/1MB SPIFFS)“</td><td><code>pio run -t upload</code></td><td>1.265.734 von 3.145.728 Byte (<b>40 %</b>)</td></tr>
  <tr><td><b>B – Standard</b></td><td>„Default 4MB with spiffs (1.2MB APP/1.5MB SPIFFS)“ – Voreinstellung, nichts umstellen</td><td><code>pio run -e standard -t upload</code></td><td>1.265.734 von 1.310.720 Byte (<b>96 %</b>)</td></tr>
 </table>
-<p>Beide Varianten laufen gleich. A lässt rund 1,9 MB Platz für Erweiterungen; die Uhr nutzt weder OTA-Updates noch
+<p class="flush">Beide Varianten laufen gleich. A lässt rund 1,9 MB Platz für Erweiterungen; die Uhr nutzt weder OTA-Updates noch
 SPIFFS, deshalb fehlt dabei nichts. B funktioniert ohne Umstellen, hat aber nur noch etwa 64 KB Reserve. Ein Wechsel
 ist jederzeit möglich (Schema wählen, neu hochladen) – gespeicherte WLANs und Einstellungen liegen bei beiden an derselben
 Stelle und bleiben erhalten. Meldet die IDE beim Hochladen „Sketch too big“, ist Variante B eingestellt: auf A wechseln.</p>
-<div class="note"><b>Zugangsdaten stehen nie im Quelltext.</b> WLANs werden nach dem Hochladen über das Webinterface eingetragen
+<div class="note flush"><b>Zugangsdaten stehen nie im Quelltext.</b> WLANs werden nach dem Hochladen über das Webinterface eingetragen
 (bis zu 10 Netze). Die Startwerte aller Einstellungen stehen in <code>config.h</code>; im Betrieb ist das Webinterface bequemer.</div>
+
+<h3>6.5 Display-Uhr für das LILYGO T-Display-S3</h3>
+<p class="flush">Ohne Oszilloskop läuft die Uhr auch als kleine Display-Uhr auf dem <b>LILYGO T-Display-S3</b> (ESP32-S3 mit 1,9″-Farbdisplay,
+170 × 320 Pixel, zwei Taster). Der ESP32-S3 hat keine DAC-Ausgänge, deshalb ist das eine eigene Firmware im Ordner
+<code>ESP32S3_TDisplayClock/</code>: dieselben Zifferblätter, Ziffern und Zeiger wie am Oszilloskop, dieselben Leuchtfarben und
+dieselbe Schrift wie im Vollbild des Webinterfaces. Es wird nichts angeschlossen außer dem USB-Kabel.</p>
+<!-- FIRMWARE-KNOPF-S3 -->
+<figure class="flush"><img src="images/tdisplay_s3.png" style="width:72%"><figcaption>Abb. 7 – Die drei Ansichten der Display-Uhr: quer, quer mit Monatskalender (der heutige Tag ist dezent umrahmt) und hoch</figcaption></figure>
+<ul>
+ <li><b>Installieren:</b> im Browser über den Knopf „Display-Uhr installieren (T-Display-S3)“ auf der Projektseite, wie in Abschnitt 6.1.
+ Erscheint kein Anschluss, den Taster BOOT gedrückt halten, während das USB-Kabel eingesteckt wird. Mit der Arduino IDE: Board
+ „LilyGo T-Display-S3“, Bibliothek <b>LovyanGFX</b>.</li>
+ <li><b>WLAN:</b> Beim ersten Start öffnet die Uhr das Setup-WLAN „ScopeClock-S3-Setup“. Damit verbinden und auf der Seite
+ <code>http://192.168.4.1</code> Netz und Passwort eintragen; danach holt die Uhr die Zeit per NTP (Zeitzone in <code>config.h</code>,
+ standardmäßig Mitteleuropa).</li>
+ <li><b>Taster KEY (GPIO14):</b> kurz drücken = nächste Ansicht, lang (ca. 1 s) = nächstes Zifferblatt.</li>
+ <li><b>Taster BOOT (GPIO0):</b> kurz drücken = nächste Farbe (Grün, Smaragd, Mint, Grau, Neon), lang = Bild um 180° drehen.</li>
+ <li><b>Beide Taster 5 s halten:</b> gespeichertes WLAN löschen; die Uhr startet mit dem Setup-WLAN neu.</li>
+</ul>
+<p class="flush">Ansicht, Farbe, Zifferblatt und Drehung bleiben gespeichert. Gezeichnet wird in einen Helligkeitspuffer, den eine Farbtabelle
+beim Senden in die gewählte Leuchtfarbe umsetzt (<code>render.h</code>, Linien mit Leuchtschein, Schrift Raleway aus
+<code>tools/gen_s3font.py</code>). <code>tools/s3_preview.cpp</code> übersetzt denselben Code am PC und erzeugt daraus Bilder wie Abb. 7.</p>
 
 <h2>7 Erste Inbetriebnahme</h2>
 <div class="step"><b class="n">1</b><div><b>Oszilloskop anschließen</b> und grob einstellen: X/Y-Betrieb, beide Kanäle DC, 0,5 V/Div (Abschnitt 8.2).</div></div>
@@ -876,7 +899,7 @@ Das OLED zeigt die Uhrzeit (zunächst ab 10:08:37) und „Keine NTP-Verbindung�
 <b>„ScopeClock-Setup“</b>; das OLED zeigt es mit der Adresse an. Mit dem Handy verbinden – die Einrichtungsseite öffnet sich
 automatisch, sonst <code>http://192.168.4.1</code> aufrufen. Die Gruppe <b>WLAN</b> ist dann bereits aufgeklappt:
 „Netze in Reichweite suchen“, eigenes Netz antippen, Passwort eingeben, „Netz speichern“.</div></div>
-<figure><img style="width:48%" src="images/oled_setup.png"><figcaption>Abb. 7 – OLED im Setup-WLAN</figcaption></figure>
+<figure><img style="width:48%" src="images/oled_setup.png"><figcaption>Abb. 8 – OLED im Setup-WLAN</figcaption></figure>
 <div class="step"><b class="n">4</b><div><b>Verbinden.</b> Die Uhr verbindet sich mit dem stärksten bekannten Netz, holt die Zeit und schließt das Setup-WLAN.
 Das Webinterface ist danach unter <b>http://scope-clock.local</b> oder der IP-Adresse aus dem Status erreichbar.</div></div>
 <div class="note"><b>Mehrere Uhren im selben WLAN:</b> Jede Uhr sucht sich eine freie Nummer und heißt dann <code>scope-clock-1</code>,
@@ -916,7 +939,7 @@ sinngemäß, Unterschiede unten):</p>
  (Abschnitt 8.4).</li>
 </ol>
 <div class="two">
- <figure><img src="images/oszilloskop_testbild.png" style="width:80%"><figcaption>Abb. 8 – Testbild</figcaption></figure>
+ <figure><img src="images/oszilloskop_testbild.png" style="width:80%"><figcaption>Abb. 9 – Testbild</figcaption></figure>
  <div style="flex:2.2">
  <p><b>So wird das Testbild genutzt:</b></p>
  <ul>
@@ -1012,7 +1035,7 @@ Jumper JP2 und JP3 auf DC – die Platine legt die „−“-Eingänge auf Masse
  <tr><td>Ansicht</td><td>XY (X = C1, Y = C2)</td><td>OLED-Helligkeit</td><td>0 % für genaue Messungen</td></tr>
  <tr><td>Persistence (XY)</td><td>an, Fade 50 %</td><td>Bildverschiebung</td><td>aus (LCD brennt nicht ein)</td></tr>
 </table>
-<figure><img src="images/ad2_waveforms.png" style="width:56%"><figcaption>Abb. 9 – Analog Discovery 2 in WaveForms mit den Einstellungen aus der Tabelle: links X (orange) und Y (blau) über der Zeit – das Bild dauert etwa 11 ms, danach steht der Strahl bis 20 ms in der Mitte –, rechts die XY-Ansicht.</figcaption></figure>
+<figure><img src="images/ad2_waveforms.png" style="width:56%"><figcaption>Abb. 10 – Analog Discovery 2 in WaveForms mit den Einstellungen aus der Tabelle: links X (orange) und Y (blau) über der Zeit – das Bild dauert etwa 11 ms, danach steht der Strahl bis 20 ms in der Mitte –, rechts die XY-Ansicht.</figcaption></figure>
 
 <h2>9 Bedienung</h2>
 <h3>9.1 Webinterface</h3>
@@ -1027,25 +1050,25 @@ Handy gemacht und lässt sich über „Zum Startbildschirm hinzufügen“ wie ei
  <li><b>Debug:</b> Meldungen der Uhr mit Filter (WLAN, Zeit, Web, Oszilloskop, Warnungen), „Aktualisieren“, „Herunterladen“ (Textdatei) und „Leeren“.</li>
  <li><b>Seitenmenü (☰):</b> springt in die Bereiche, dazu Sprache (Deutsch/English), Darstellung (automatisch/hell/dunkel) und Farbe der Uhr (Grüntöne oder Grau). Der Bereich, in dem man gerade ist, ist im Menü grün markiert; der schmale grüne Balken am oberen Bildschirmrand zeigt, wie weit man gescrollt hat.</li>
 </ul>
-<figure><img src="images/web_uebersicht.png" style="width:58%"><figcaption>Abb. 10 – Webinterface: Startansicht hell und dunkel, Seitenmenü</figcaption></figure>
-<figure><img src="images/web_einstellungen.png" style="width:58%"><figcaption>Abb. 11 – Gruppe Oszilloskop, Gruppe WLAN mit Netzsuche, Debug-Bereich</figcaption></figure>
+<figure><img src="images/web_uebersicht.png" style="width:58%"><figcaption>Abb. 11 – Webinterface: Startansicht hell und dunkel, Seitenmenü</figcaption></figure>
+<figure><img src="images/web_einstellungen.png" style="width:58%"><figcaption>Abb. 12 – Gruppe Oszilloskop, Gruppe WLAN mit Netzsuche, Debug-Bereich</figcaption></figure>
 <h3>9.2 OLED-Anzeige</h3>
 <p>Oben die Uhrzeit im 7-Segment-Stil, darunter Kalenderwoche und Datum mit kleinen 7-Segment-Ziffern, in der unteren Zeile das WLAN, darunter im Wechsel alle 4 s Signalstärke, Name (z. B. <code>scope-clock-1.local</code>) und IP – an die Sekunden gebunden, also auf allen Uhren gleichzeitig. Ohne gültige Zeit steht
 dort „Keine NTP-Verbindung“, im Setup-WLAN der Netzname „ScopeClock-Setup“ und die Adresse. Helligkeit 0–100 %, Sekunden,
 Drehung um 180° und Pixelverschiebung gegen Einbrennen sind einstellbar.</p>
-<figure><img src="images/oled_name_wechsel.png" style="width:78%"><figcaption>Abb. 12 – Untere Zeile im Wechsel alle 4 s: Signalstärke, Name im Netz, IP-Adresse</figcaption></figure>
-<figure><img src="images/oled_englisch_12h.png" style="width:25%"><figcaption>Abb. 13 – OLED auf Englisch im 12-Stunden-Format</figcaption></figure>
+<figure><img src="images/oled_name_wechsel.png" style="width:78%"><figcaption>Abb. 13 – Untere Zeile im Wechsel alle 4 s: Signalstärke, Name im Netz, IP-Adresse</figcaption></figure>
+<figure><img src="images/oled_englisch_12h.png" style="width:25%"><figcaption>Abb. 14 – OLED auf Englisch im 12-Stunden-Format</figcaption></figure>
 <h3>9.3 BOOT-Taster</h3>
 <p><b>Kurz drücken</b> (unter 1 Sekunde) schaltet zum nächsten Zifferblatt – wie Wischen über die Vorschau im Webinterface; das Zifferblatt wird gespeichert.</p>
 <p><b>3 Sekunden halten</b> schaltet das Oszilloskop-Profil um (DIGITAL ↔ ANALOG). Ab 1 Sekunde zeigt das OLED den Wechsel mit Countdown 2, 1;
-vorher loslassen bricht ab (Abb. 14 und 15). <b>Das Oszilloskop zeigt dasselbe:</b> statt der Uhr das Ziel-Profil („&gt; ANALOG“ bzw.
+vorher loslassen bricht ab (Abb. 15 und 16). <b>Das Oszilloskop zeigt dasselbe:</b> statt der Uhr das Ziel-Profil („&gt; ANALOG“ bzw.
 „&gt; DIGITAL“) und den Countdown, bei den Werkseinstellungen RESET und 5 … 1 – so sieht man den Wechsel auch ohne OLED oder bei
 ausgeschaltetem Display. Die Einstellung wird gespeichert. <b>Nicht beim Einschalten drücken</b> – sonst startet der ESP32 im Download-Modus.</p>
-<p><b>Werkseinstellungen: 10 Sekunden halten.</b> Ab 5 s zählt das OLED 5 … 1 herunter (Abb. 16), dann werden <b>alle Einstellungen und WLANs gelöscht</b> und die Uhr startet mit dem Setup-WLAN neu. Vorher loslassen bricht ab.</p>
+<p><b>Werkseinstellungen: 10 Sekunden halten.</b> Ab 5 s zählt das OLED 5 … 1 herunter (Abb. 17), dann werden <b>alle Einstellungen und WLANs gelöscht</b> und die Uhr startet mit dem Setup-WLAN neu. Vorher loslassen bricht ab.</p>
 <div class="two" style="width:62%;margin:0 auto">
- <figure><img src="images/oled_profil.png"><figcaption>Abb. 14 – Umschalten DIGITAL → ANALOG (BOOT-Taster gehalten, noch 2 s)</figcaption></figure>
- <figure><img src="images/oled_profil_analog_digital.png"><figcaption>Abb. 15 – Umschalten ANALOG → DIGITAL (zurück zum Profil für digitale Oszilloskope)</figcaption></figure>
- <figure><img src="images/oled_werksreset.png"><figcaption>Abb. 16 – OLED kurz vor den Werkseinstellungen (BOOT-Taster gehalten)</figcaption></figure>
+ <figure><img src="images/oled_profil.png"><figcaption>Abb. 15 – Umschalten DIGITAL → ANALOG (BOOT-Taster gehalten, noch 2 s)</figcaption></figure>
+ <figure><img src="images/oled_profil_analog_digital.png"><figcaption>Abb. 16 – Umschalten ANALOG → DIGITAL (zurück zum Profil für digitale Oszilloskope)</figcaption></figure>
+ <figure><img src="images/oled_werksreset.png"><figcaption>Abb. 17 – OLED kurz vor den Werkseinstellungen (BOOT-Taster gehalten)</figcaption></figure>
 </div>
 
 <h2>10 Alle Einstellungen im Überblick</h2>
@@ -1279,6 +1302,7 @@ Teile ergeben Byte für Byte dasselbe Abbild wie die Arduino-Software. Inzwische
 <table class="compact">
  <tr><th style="width:30%">Datei</th><th>Inhalt</th></tr>
  <tr><td><code>ESP32_OscilloscopeClock_v2.0/</code></td><td>Firmware – Dateien und Aufbau in Abschnitt 2.2</td></tr>
+ <tr><td><code>ESP32S3_TDisplayClock/</code></td><td>Display-Uhr für das LILYGO T-Display-S3 (Abschnitt 6.5)</td></tr>
  <tr><td><code>tools/</code></td><td>Python-Skripte, die die erzeugten Dateien bauen (Vektordaten, Webseite, Schrift, Symbol, Firmware, Doku)</td></tr>
  <tr><td><code>docs/demo/index.html</code></td><td>Testseite des Webinterfaces ohne Uhr (<code>gen_demo.py</code>)</td></tr>
  <tr><td><code>docs/firmware/</code>, <code>ewt/</code></td><td>Firmware für „Firmware installieren“ und Sketch-ZIP (baut GitHub, <code>gen_firmware.py</code>); Installationsprogramm (<code>gen_ewt.py</code>)</td></tr>
