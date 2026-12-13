@@ -41,6 +41,20 @@ FLASH_BUTTON = {
 }
 
 
+# Zweiter Knopf für die Display-Uhr auf dem LILYGO T-Display-S3 (docs/firmware/s3/, Abschnitt 6.5)
+FLASH_BUTTON_S3 = {
+    'de': ('<esp-web-install-button manifest="firmware/s3/manifest.json">\n'
+           ' <button slot="activate" class="flashbtn">Display-Uhr installieren (T-Display-S3)</button>\n'
+           ' <span slot="unsupported" class="flashmsg">Dieser Browser kann nicht auf USB-Geräte zugreifen. Bitte Chrome oder Edge am PC verwenden.</span>\n'
+           ' <span slot="not-allowed" class="flashmsg">Die Installation geht nur über eine sichere Verbindung (https).</span>\n'
+           '</esp-web-install-button>'),
+    'en': ('<esp-web-install-button manifest="firmware/s3/manifest.json">\n'
+           ' <button slot="activate" class="flashbtn">Install display clock (T-Display-S3)</button>\n'
+           ' <span slot="unsupported" class="flashmsg">This browser cannot access USB devices. Please use Chrome or Edge on a PC.</span>\n'
+           ' <span slot="not-allowed" class="flashmsg">Installing only works over a secure connection (https).</span>\n'
+           '</esp-web-install-button>'),
+}
+
 # Serielle Konsole (Kapitel 11.3): liest die Meldungen der Uhr über USB mit (Web Serial, 115200 Baud).
 # Anzeige über <ewt-console> aus ESP Web Tools (docs/ewt/console.js), Steuerung im Skript der Projektseite.
 CONSOLE = {
@@ -122,6 +136,7 @@ def chapters(path):
         content = re.sub(r'from the <a href="#kap\d+">project page</a>', 'from this page', content)
         # Kapitel 4: Knopf "Firmware installieren" (ESP Web Tools, Skript am Ende von docs/index.html)
         content = content.replace('<!-- FIRMWARE-KNOPF -->', FLASH_BUTTON['en' if path.endswith('.en.html') else 'de'])
+        content = content.replace('<!-- FIRMWARE-KNOPF-S3 -->', FLASH_BUTTON_S3['en' if path.endswith('.en.html') else 'de'])
         content = content.replace('<!-- KONSOLE -->', CONSOLE['en' if path.endswith('.en.html') else 'de'])
         # Quellenverweise [n] → Zeile im Quellenverzeichnis; englische IDs eindeutig (beide Sprachen stehen auf der Seite)
         if path.endswith('.en.html'):

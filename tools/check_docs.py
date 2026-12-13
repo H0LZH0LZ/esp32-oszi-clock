@@ -96,6 +96,12 @@ for f in ['README.md', 'README.en.md', DE, EN]:
     for x in found - want - {'1.310.720', '1,310,720'}:
         errors.append(f'{f}: veraltete Firmwaregröße {x} (aktuell {state["flash"]})')
 
+# 6. T-Display-S3-Uhr: gleiche Vektordaten wie die Oszilloskop-Uhr
+a = os.path.join(ROOT, 'ESP32_OscilloscopeClock_v2.0', 'DataTable.h')
+b = os.path.join(ROOT, 'ESP32S3_TDisplayClock', 'DataTable.h')
+if os.path.exists(b) and open(a, 'rb').read() != open(b, 'rb').read():
+    errors.append('ESP32S3_TDisplayClock/DataTable.h weicht ab – nach gen_vectors.py neu kopieren')
+
 if errors:
     print('\n'.join(errors))
     print(f'check_docs.py: {len(errors)} Fehler')
