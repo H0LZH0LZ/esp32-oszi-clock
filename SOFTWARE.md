@@ -1,6 +1,6 @@
 # Software – ESP32 Oscilloscope Clock v2.0
 
-**Deutsch** · [English](SOFTWARE.en.md)
+🇩🇪 **Deutsch** · 🇬🇧 [English](SOFTWARE.en.md)
 
 Diese Datei beschreibt, wie die Firmware aufgebaut ist. Für Verdrahtung und Gehäuse siehe
 [HARDWARE.md](HARDWARE.md), für den Schnellstart die [README](README.md).

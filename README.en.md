@@ -1,6 +1,6 @@
 # ESP32 Oscilloscope Clock – v2.0 (dual core, NTP, OLED)
 
-[Deutsch](README.md) · **English**
+🇩🇪 [Deutsch](README.md) · 🇬🇧 **English**
 
 <p align="center"><img src="docs/images/oszilloskop_uhr.png" alt="The clock on the oscilloscope" width="380"></p>
 

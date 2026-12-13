@@ -1,6 +1,6 @@
 # Hardware & build – ESP32 Oscilloscope Clock v2.0
 
-[Deutsch](HARDWARE.md) · **English** · back to the [README](README.en.md)
+🇩🇪 [Deutsch](HARDWARE.md) · 🇬🇧 **English** · back to the [README](README.en.md)
 
 ## Components
 

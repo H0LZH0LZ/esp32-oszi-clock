@@ -1,6 +1,6 @@
 # Software – ESP32 Oscilloscope Clock v2.0
 
-[Deutsch](SOFTWARE.md) · **English**
+🇩🇪 [Deutsch](SOFTWARE.md) · 🇬🇧 **English**
 
 This document describes how the firmware is structured. For wiring and enclosure see
 [HARDWARE.en.md](HARDWARE.en.md), for the quick start the [README](README.en.md).
