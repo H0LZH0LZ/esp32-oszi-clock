@@ -827,7 +827,7 @@ Erst dann zum ersten Mal einschalten (Kapitel 7). Den <b>Deckel</b> erst nach de
 
 <h2>6 Firmware installieren</h2>
 <h3>6.1 Ohne Arduino-Software: im Browser</h3>
-<p>Die fertige Firmware lässt sich direkt von der <a href="https://h0lzh0lz.github.io/ESP32_OscilloscopeClock/#kap6">Projektseite</a> auf den ESP32 schreiben – in <b>Chrome oder Edge
+<p>Die fertige Firmware lässt sich direkt von der <a href="https://h0lzh0lz.github.io/esp32-oszi-clock/#kap6">Projektseite</a> auf den ESP32 schreiben – in <b>Chrome oder Edge
 am PC</b> (Windows, macOS, Linux) oder auf dem Chromebook. GitHub baut sie bei jeder Änderung automatisch (Board „ESP32 Dev Module“,
 Variante B in Abschnitt 6.4).</p>
 <ol>
@@ -841,7 +841,7 @@ Variante B in Abschnitt 6.4).</p>
 beim Start der Installation den <b>BOOT-Taster</b> gedrückt halten. Meldet die Installation „Failed to write compressed data to flash …“ oder „Invalid head of packet …“, hängt der ESP32 danach meist noch im Lademodus: Fenster schließen, <b>USB-Kabel kurz abziehen</b> (oder den EN-Taster drücken) und erneut auf „Firmware installieren“ klicken – solche Übertragungsfehler passieren gelegentlich, der zweite Versuch läuft in der Regel durch. Dabei den BOOT-Taster gedrückt halten (dann sendet die laufende Uhr nichts dazwischen) und vorher die <b>Kabel zum Oszilloskop abziehen</b> – über die Masse von Oszilloskop und PC können Störungen auf die USB-Leitung kommen.</p>
 <h3>6.2 Mit Arduino Cloud (app.arduino.cc)</h3>
 <ol>
- <li><a href="https://h0lzh0lz.github.io/ESP32_OscilloscopeClock/firmware/ESP32_OscilloscopeClock_v2.0.zip">Sketch als ZIP herunterladen</a> (Ordner <code>ESP32_OscilloscopeClock_v2.0</code> mit allen Dateien).</li>
+ <li><a href="https://h0lzh0lz.github.io/esp32-oszi-clock/firmware/ESP32_OscilloscopeClock_v2.0.zip">Sketch als ZIP herunterladen</a> (Ordner <code>ESP32_OscilloscopeClock_v2.0</code> mit allen Dateien).</li>
  <li>Auf <a href="https://app.arduino.cc/">app.arduino.cc</a> anmelden, unter „Sketches“ → „Import“ die ZIP-Datei wählen.</li>
  <li>Einmalig den <b>Arduino Cloud Agent</b> installieren (der Editor bietet ihn an) – er verbindet den Browser mit dem USB-Anschluss.</li>
  <li>Board <b>ESP32 Dev Module</b> wählen, Bibliothek <b>U8g2</b> einbinden, bei Bedarf <code>config.h</code> anpassen und hochladen.</li>
@@ -1217,7 +1217,7 @@ Klammern steht der Teil der Firmware, von dem die Meldung kommt:</p>
 Steht dort „[RTC] kein DS3231 gefunden“, obwohl das Modul eingebaut ist, die Leitungen SDA und SCL prüfen.</p>
 <h3>11.3 Serielle Konsole im Browser</h3>
 <p>Dieselben Meldungen gibt die Uhr auch über USB aus – schon beim Start und auch ohne WLAN. Auf der
-<a href="https://h0lzh0lz.github.io/ESP32_OscilloscopeClock/#kap11">Projektseite</a> lassen sie sich direkt im Browser mitlesen
+<a href="https://h0lzh0lz.github.io/esp32-oszi-clock/#kap11">Projektseite</a> lassen sie sich direkt im Browser mitlesen
 (Chrome oder Edge am PC): ESP32 per USB anschließen, <b>„Konsole verbinden“</b> klicken und den Anschluss wählen. <b>„Neu starten“</b>
 startet die Uhr neu, damit auch die ersten Zeilen zu sehen sind; <b>„Herunterladen“</b> speichert die Meldungen als Textdatei, z. B. für
 eine Fehlermeldung. Startet die Uhr schon beim Verbinden neu, schaltet der USB-Treiber die Reset-Leitung – harmlos. Programme, die den Anschluss gerade nutzen (etwa der serielle Monitor der Arduino IDE), vorher schließen.</p>

@@ -818,7 +818,7 @@ then power on for the first time (chapter 7). Close the <b>lid</b> only after co
 
 <h2>6 Installing the firmware</h2>
 <h3>6.1 Without Arduino software: in the browser</h3>
-<p>The finished firmware can be written to the ESP32 straight from the <a href="https://h0lzh0lz.github.io/ESP32_OscilloscopeClock/#kap6">project page</a> – in <b>Chrome or Edge
+<p>The finished firmware can be written to the ESP32 straight from the <a href="https://h0lzh0lz.github.io/esp32-oszi-clock/#kap6">project page</a> – in <b>Chrome or Edge
 on a PC</b> (Windows, macOS, Linux) or on a Chromebook. GitHub builds it automatically after every change (board “ESP32 Dev Module”,
 variant B in section 6.4).</p>
 <ol>
@@ -832,7 +832,7 @@ variant B in section 6.4).</p>
 <b>BOOT button</b> when the installation starts. If the installation reports “Failed to write compressed data to flash …” or “Invalid head of packet …”, the ESP32 usually still hangs in download mode: close the window, <b>unplug the USB cable briefly</b> (or press the EN button) and click “Install firmware” again – such transmission errors happen occasionally, the second attempt usually completes. Hold the BOOT button while doing so (then the running clock sends nothing in between) and <b>unplug the cables to the oscilloscope</b> first – interference can reach the USB line through the ground of oscilloscope and PC.</p>
 <h3>6.2 With Arduino Cloud (app.arduino.cc)</h3>
 <ol>
- <li><a href="https://h0lzh0lz.github.io/ESP32_OscilloscopeClock/firmware/ESP32_OscilloscopeClock_v2.0.zip">Download the sketch as a ZIP</a> (folder <code>ESP32_OscilloscopeClock_v2.0</code> with all files).</li>
+ <li><a href="https://h0lzh0lz.github.io/esp32-oszi-clock/firmware/ESP32_OscilloscopeClock_v2.0.zip">Download the sketch as a ZIP</a> (folder <code>ESP32_OscilloscopeClock_v2.0</code> with all files).</li>
  <li>Sign in at <a href="https://app.arduino.cc/">app.arduino.cc</a>, choose “Sketches” → “Import” and select the ZIP file.</li>
  <li>Install the <b>Arduino Cloud Agent</b> once (the editor offers it) – it connects the browser to the USB port.</li>
  <li>Choose the board <b>ESP32 Dev Module</b>, include the library <b>U8g2</b>, adjust <code>config.h</code> if needed and upload.</li>
@@ -1209,7 +1209,7 @@ firmware the message comes from is shown in square brackets:</p>
 says “[RTC] no DS3231 found” although the module is fitted, check the SDA and SCL wires.</p>
 <h3>11.3 Serial console in the browser</h3>
 <p>The clock also sends the same messages over USB – already at start-up and even without Wi-Fi. On the
-<a href="https://h0lzh0lz.github.io/ESP32_OscilloscopeClock/#kap11">project page</a> you can read them directly in the browser
+<a href="https://h0lzh0lz.github.io/esp32-oszi-clock/#kap11">project page</a> you can read them directly in the browser
 (Chrome or Edge on a PC): connect the ESP32 via USB, click <b>“Connect console”</b> and choose the port. <b>“Restart”</b> restarts the
 clock so the first lines are visible too; <b>“Download”</b> saves the messages as a text file, e.g. for a bug report. If the clock restarts as soon as you connect, the USB driver toggled the reset line – harmless. Close programs
 that are using the port (such as the serial monitor of the Arduino IDE) first.</p>

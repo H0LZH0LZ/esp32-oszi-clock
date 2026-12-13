@@ -9,9 +9,9 @@ Adapted for an ESP32-WROOM-32U DevKitC V4 with external antenna, BNC outputs, AB
 optional 2.42" OLED.
 
 ### Links & documents
-- **[Project page](https://h0lzh0lz.github.io/ESP32_OscilloscopeClock/)** – overview and full documentation in the browser
-- **[Test page](https://h0lzh0lz.github.io/ESP32_OscilloscopeClock/demo/)** – try the web interface, all values are simulated
-- **[Install firmware](https://h0lzh0lz.github.io/ESP32_OscilloscopeClock/#kap6)** – write it to the ESP32 straight from the browser (Chrome/Edge on a PC), no Arduino software needed · [Sketch as ZIP](docs/firmware/ESP32_OscilloscopeClock_v2.0.zip) for the Arduino Cloud Editor
+- **[Project page](https://h0lzh0lz.github.io/esp32-oszi-clock/)** – overview and full documentation in the browser
+- **[Test page](https://h0lzh0lz.github.io/esp32-oszi-clock/demo/)** – try the web interface, all values are simulated
+- **[Install firmware](https://h0lzh0lz.github.io/esp32-oszi-clock/#kap6)** – write it to the ESP32 straight from the browser (Chrome/Edge on a PC), no Arduino software needed · [Sketch as ZIP](docs/firmware/ESP32_OscilloscopeClock_v2.0.zip) for the Arduino Cloud Editor
 - **[Documentation (PDF)](docs/ESP32_Oscilloscope_Clock_Documentation.pdf)** – assembly guide, 1:1 drilling template, operation · [German](docs/ESP32_Oscilloscope_Clock_Dokumentation.pdf)
 - **[Hardware](HARDWARE.en.md)** – parts list with links, wiring, enclosure
 - **[Software](SOFTWARE.en.md)** – firmware design
@@ -99,7 +99,7 @@ pictures are screenshots of the page. Photos of the finished device will follow 
   glow colours, switched with the two buttons, installed in the browser (documentation section 6.5).
 
 ### Quick start (Arduino IDE 2.x)
-The easiest way needs no Arduino software: [Install firmware](https://h0lzh0lz.github.io/ESP32_OscilloscopeClock/#kap6) writes the ready-made firmware straight from the browser to the ESP32 (Chrome/Edge on a PC). The Arduino IDE is only needed if you want to change the firmware yourself:
+The easiest way needs no Arduino software: [Install firmware](https://h0lzh0lz.github.io/esp32-oszi-clock/#kap6) writes the ready-made firmware straight from the browser to the ESP32 (Chrome/Edge on a PC). The Arduino IDE is only needed if you want to change the firmware yourself:
 
 1. Boards manager: install **esp32 by Espressif** (2.0.x or 3.x), board **ESP32 Dev Module**.
    Under **Tools → Partition Scheme** choose one of the two variants:
