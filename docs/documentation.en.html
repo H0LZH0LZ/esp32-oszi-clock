@@ -410,7 +410,7 @@ The clock uses three levels:</p>
 new password, factory reset), “Crash (task watchdog)” or “Brown-out” (power supply too weak). For troubleshooting the <code>scopeTask</code>
 also counts its frames (frame rate in the status), an idle hook measures the load of core 0, and all messages go into an 8 KB ring buffer
 shown in the debug section.</p>
-<p><b>Memory:</b> program memory 1,265,782 bytes (96 % with the default partition scheme, approx. 40 % with “Huge APP”), global variables
+<p><b>Memory:</b> program memory 1,265,734 bytes (96 % with the default partition scheme, approx. 40 % with “Huge APP”), global variables
 76,284 bytes (23 %). The web page is stored gzip-compressed in flash (26 KB), the font (Raleway, reduced to the characters needed) as WOFF2 (30 KB).</p>
 
 <h2>3 State of the art</h2>
@@ -849,8 +849,8 @@ version download and import the ZIP file again.</p>
 <h3>6.4 Partition scheme: two variants</h3>
 <table style="break-inside:avoid">
  <tr><th>Variant</th><th>Arduino IDE: Partition Scheme</th><th>PlatformIO</th><th>Program memory</th></tr>
- <tr><td><b>A – Huge APP</b> (recommended)</td><td>“Huge APP (3MB No OTA/1MB SPIFFS)”</td><td><code>pio run -t upload</code></td><td>1,265,782 of 3,145,728 bytes (<b>40 %</b>)</td></tr>
- <tr><td><b>B – Standard</b></td><td>“Default 4MB with spiffs (1.2MB APP/1.5MB SPIFFS)” – the default, nothing to change</td><td><code>pio run -e standard -t upload</code></td><td>1,265,782 of 1,310,720 bytes (<b>96 %</b>)</td></tr>
+ <tr><td><b>A – Huge APP</b> (recommended)</td><td>“Huge APP (3MB No OTA/1MB SPIFFS)”</td><td><code>pio run -t upload</code></td><td>1,265,734 of 3,145,728 bytes (<b>40 %</b>)</td></tr>
+ <tr><td><b>B – Standard</b></td><td>“Default 4MB with spiffs (1.2MB APP/1.5MB SPIFFS)” – the default, nothing to change</td><td><code>pio run -e standard -t upload</code></td><td>1,265,734 of 1,310,720 bytes (<b>96 %</b>)</td></tr>
 </table>
 <p>Both variants work the same. A leaves about 1.9 MB for extensions; the clock uses neither OTA updates nor SPIFFS,
 so nothing is lost. B works without changing anything but leaves only about 64 KB. You can switch at any time (choose
