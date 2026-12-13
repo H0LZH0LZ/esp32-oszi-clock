@@ -285,10 +285,6 @@ h2.coll::after{content:"";width:8px;height:8px;margin:0 10px 4px 0;border:solid 
 .logsel{font:inherit;font-size:16px;width:100%;min-height:44px;padding:0 10px;margin-top:6px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg)}
 
 /* Schließen-Taste oben rechts im geöffneten Seitenmenü (Handy) */
-#navClose{position:absolute;top:calc(env(safe-area-inset-top) + 3px);right:6px;width:38px;height:36px;min-height:0;margin:0;padding:0;
- border:0;border-radius:4px;background:transparent;color:var(--fg);font:22px/1 var(--sans);cursor:pointer}
-#navClose:hover{background:var(--hov)}
-@media (min-width:1100px){#navClose{display:none}}
 /* ===== Layout im Industrie-Stil (wie die Projektseite, nach dem Vorbild von Siemens iX):
    Kopfleiste über die volle Breite, eckige Karten mit dünnem Rahmen, Überschriften in normaler
    Schreibweise, ab 1100 px festes Seitenmenü. Schrift und Farben bleiben unverändert. ===== */
@@ -328,13 +324,14 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
 html{background:var(--card);scroll-behavior:smooth}body{min-height:100vh}   /* Safari zeigt beim Herunterziehen (Aktualisieren) über dem Seitenrand die Farbe von <html>:
    so wirkt die Titelleiste dabei nur höher statt einer Lücke; die Seite selbst trägt ihren Hintergrund auf <body> */
 @media (min-width:1100px){footer.copy{margin-left:280px}html.navoff footer.copy{margin-left:0}}
+/* Handy: Menü schließt nur über den Menüknopf oben links (✕), wie auf allen Projektseiten */
+@media (max-width:1099.98px){#menuBtn{z-index:45}#nav{padding-top:calc(env(safe-area-inset-top) + 64px)}}
 </style></head>
 <body>
 <!-- Menütaste: öffnet/schließt das Seitenmenü -->
 <button id="menuBtn" aria-label="Menü" aria-controls="nav" aria-expanded="false">☰</button>
 <!-- Seitenmenü: oben Sprache und Darstellung, darunter die Sprungziele zu den Abschnitten -->
 <nav id="nav" aria-label="Abschnitte" aria-hidden="true">
- <button type="button" id="navClose" aria-label="Menü schließen">✕</button>
  <!-- Sprache: Deutsch/English für Seite, OLED und Protokoll (wird auf der Uhr gespeichert) -->
  <div class="navlang"><label for="sLang">Sprache</label>
   <select id="sLang"><option value="de" lang="de">Deutsch</option><option value="en" lang="en">English</option></select></div>
@@ -781,7 +778,7 @@ function menu(open){$('nav').classList.toggle('open',open);$('shade').classList.
 wideNav.addEventListener('change',syncNav);syncNav();
 $('menuBtn').onclick=()=>{if(wideNav.matches){const off=docEl.classList.toggle('navoff');try{localStorage.setItem(KEY+'navoff',off?'1':'0')}catch(x){}syncNav()}
  else menu(!$('nav').classList.contains('open'))};
-$('shade').onclick=()=>menu(false);$('navClose').onclick=()=>{menu(false);$('menuBtn').focus()};
+$('shade').onclick=()=>menu(false);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('nav').classList.contains('open'))menu(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
 document.querySelectorAll('#nav a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{menu(false);

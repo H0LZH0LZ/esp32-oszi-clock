@@ -204,23 +204,20 @@ a.row>span:last-child{font-size:18px}
  #shade{display:none}}
 @media (max-width:600px){.hero{flex-direction:column}.hero img{width:140px;height:140px}}
 /* Schließen-Taste oben rechts im geöffneten Seitenmenü (Handy) */
-#navClose{position:absolute;top:calc(env(safe-area-inset-top) + 3px);right:6px;width:38px;height:36px;min-height:0;margin:0;padding:0;
- border:0;border-radius:4px;background:transparent;color:var(--fg);font:22px/1 var(--sans);cursor:pointer}
-#navClose:hover{background:var(--hov)}
-@media (min-width:1100px){#navClose{display:none}}
 footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;padding:8px 16px calc(24px + env(safe-area-inset-bottom))}   /* Fußzeile mit Copyright, ohne eigenen Hintergrund */
 /* Safari zeigt beim Herunterziehen (Aktualisieren) und Hochschieben über den Seitenrand hinaus die Farbe von <html>:
    Farbe der Titelleiste bzw. Fußzeile; die Seite selbst trägt ihren Hintergrund auf <body> */
 html{background:var(--card)}body{min-height:100vh}   /* Safari zeigt beim Herunterziehen (Aktualisieren) über dem Seitenrand die Farbe von <html>:
    so wirkt die Titelleiste dabei nur höher statt einer Lücke; die Seite selbst trägt ihren Hintergrund auf <body> */
 @media (min-width:1100px){footer.copy{margin-left:280px}html.navoff footer.copy{margin-left:0}}
+/* Handy: Menü schließt nur über den Menüknopf oben links (✕), wie auf allen Projektseiten */
+@media (max-width:1099.98px){#menuBtn{z-index:45}#nav{padding-top:calc(env(safe-area-inset-top) + 64px)}}
 </style>
 </head>
 <body>
 <div id="prog" aria-hidden="true"></div>
 <button id="menuBtn" aria-label="Menü / Menu" aria-controls="nav" aria-expanded="false">☰</button>
 <nav id="nav" aria-hidden="true">
- <button type="button" id="navClose" aria-label="Menü schließen / Close menu">✕</button>
  <div class="navopt"><label for="sLang"><span data-l="de">Sprache</span><span data-l="en">Language</span></label>
   <select id="sLang"><option value="de">Deutsch</option><option value="en">English</option></select></div>
  <div class="navopt"><label for="sTheme"><span data-l="de">Darstellung</span><span data-l="en">Appearance</span></label>
@@ -2717,7 +2714,7 @@ function syncNav(){const w=wideNav.matches,on=w?!docEl.classList.contains('navof
 function menu(o){$('nav').classList.toggle('open',o);$('shade').classList.toggle('open',o);syncNav()}
 wideNav.addEventListener('change',syncNav);syncNav();
 $('menuBtn').onclick=()=>{if(wideNav.matches){const off=docEl.classList.toggle('navoff');try{localStorage.setItem(KEY+'navoff',off?'1':'0')}catch(x){}syncNav()}
- else menu(!$('nav').classList.contains('open'))};$('shade').onclick=()=>menu(false);$('navClose').onclick=()=>{menu(false);$('menuBtn').focus()};
+ else menu(!$('nav').classList.contains('open'))};$('shade').onclick=()=>menu(false);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('nav').classList.contains('open'))menu(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
 // Abschnitte: Klick springt (Überschrift landet unter der Titelzeile), Menü schließt
