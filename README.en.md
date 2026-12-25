@@ -168,7 +168,7 @@ Also simulated on a PC: beam path (brightness, retrace lines, frame rate), OLED 
 button, calendar week, memory accesses (AddressSanitizer). The web page was tested in Chromium at
 iPhone screen size against mocked clock interfaces: no JavaScript errors, no horizontal
 scrolling, light and dark theme.
-**Not yet tested on real hardware.** Typical adjustments for the first test are described in
+**Tested on real hardware, the clock works.** Typical adjustments for the first start-up are described in
 [HARDWARE.en.md](HARDWARE.en.md) and [SOFTWARE.en.md](SOFTWARE.en.md).
 
 ---

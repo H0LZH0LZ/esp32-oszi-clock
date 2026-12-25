@@ -158,7 +158,7 @@ Zusätzlich auf dem PC simuliert: Strahlverlauf (Helligkeit, Rücklaufspuren, Bi
 OLED-Inhalt, BOOT-Taster, Kalenderwoche, Speicherzugriffe (AddressSanitizer). Die Webseite
 wurde in Chromium mit iPhone-Bildschirmgröße gegen nachgebildete Schnittstellen der Uhr
 getestet: ohne JavaScript-Fehler, ohne seitliches Scrollen, im hellen und im dunklen Design.
-**Noch nicht auf echter Hardware getestet.** Typische Stellschrauben für den ersten Test stehen in
+**Auf echter Hardware getestet, die Uhr läuft.** Typische Stellschrauben für die Inbetriebnahme stehen in
 [HARDWARE.md](HARDWARE.md) und [SOFTWARE.md](SOFTWARE.md).
 
 ---
