@@ -453,7 +453,7 @@ static void handleDial()
 //   jset       Verweilen nach Sprüngen (DIGITAL)   0…20000 ns
 //   sshift     Bildverschiebung Oszilloskop  0/1
 //   dauto      Zifferblatt-Wechsel           0 (aus), 1, 5, 15, 60 Minuten
-//   tz         Zeitzone                      eine aus TIMEZONES[] bzw. TZ_INFO
+//   tz         Zeitzone                      eine aus zones.h bzw. TZ_INFO
 //   ntp        erster NTP-Server             Hostname, max. 63 Zeichen
 //   h12        12-Stunden-Format             0/1
 //   rtc        Echtzeituhr DS3231 nutzen     0/1
@@ -467,30 +467,14 @@ static void handleDial()
 //   host       Gerätename                    a–z, 0–9, Bindestrich, max. 32
 //   netn, net_s0…, net_p0…  gespeicherte WLANs (siehe webNetsLoad)
 
-struct TzOption { const char *label; const char *labelEn; const char *tz; };
-static const TzOption TIMEZONES[] = {
-  { "Mitteleuropa (Berlin, Wien, Zürich)", "Central Europe (Berlin, Vienna, Zurich)", "CET-1CEST,M3.5.0,M10.5.0/3" },
-  { "Westeuropa (London, Lissabon)",       "Western Europe (London, Lisbon)","GMT0BST,M3.5.0/1,M10.5.0" },
-  { "Osteuropa (Helsinki, Athen)",         "Eastern Europe (Helsinki, Athens)","EET-2EEST,M3.5.0/3,M10.5.0/4" },
-  { "Moskau",                              "Moscow","MSK-3" },
-  { "UTC",                                 "UTC","UTC0" },
-  { "USA Ost (New York)",                  "US Eastern (New York)","EST5EDT,M3.2.0,M11.1.0" },
-  { "USA Zentral (Chicago)",               "US Central (Chicago)","CST6CDT,M3.2.0,M11.1.0" },
-  { "USA Mountain (Denver)",               "US Mountain (Denver)","MST7MDT,M3.2.0,M11.1.0" },
-  { "USA West (Los Angeles)",              "US Pacific (Los Angeles)","PST8PDT,M3.2.0,M11.1.0" },
-  { "Indien (Delhi)",                      "India (Delhi)","IST-5:30" },
-  { "China (Peking)",                      "China (Beijing)","CST-8" },
-  { "Japan (Tokio)",                       "Japan (Tokyo)","JST-9" },
-  { "Australien Ost (Sydney)",             "Australia Eastern (Sydney)","AEST-10AEDT,M10.1.0,M4.1.0/3" },
-};
-static const int TIMEZONE_COUNT = sizeof(TIMEZONES) / sizeof(TIMEZONES[0]);
-
-// true, wenn die Zeitzone aus der Liste stammt (oder TZ_INFO aus config.h ist)
-static bool tzAllowed(const char *tz)
+// Zeitzone aus der Liste in zones.h (oder TZ_INFO aus config.h), sonst nullptr.
+// Gespeichert und gesichert wird die Regel selbst; „MSK-3“ hieß Moskau bis Version 2.0.
+static const char *tzKnown(const char *tz)
 {
-  if (!strcmp(tz, TZ_INFO)) return true;
-  for (int i = 0; i < TIMEZONE_COUNT; i++) if (!strcmp(tz, TIMEZONES[i].tz)) return true;
-  return false;
+  if (!strcmp(tz, TZ_INFO)) return TZ_INFO;
+  if (!strcmp(tz, "MSK-3")) tz = "STD-3";
+  for (int i = 0; i < ZONE_COUNT; i++) if (!strcmp(tz, ZONES[i].rule)) return ZONES[i].rule;
+  return nullptr;
 }
 
 // Prüft einen NTP-Servernamen: 1–63 Zeichen, nur Buchstaben, Ziffern, Punkt, Bindestrich
@@ -530,7 +514,7 @@ static void loadSettings()
   const uint8_t da = p.getUChar("dauto", DIAL_AUTO_MIN);
   s_dialAutoMin = (da == 0 || da == 1 || da == 5 || da == 15 || da == 60) ? da : DIAL_AUTO_MIN;
   char buf[64];
-  if (p.getString("tz", buf, sizeof(buf)) && tzAllowed(buf)) strlcpy(s_tz, buf, sizeof(s_tz));
+  if (p.getString("tz", buf, sizeof(buf)) && tzKnown(buf)) strlcpy(s_tz, tzKnown(buf), sizeof(s_tz));
   if (p.getString("ntp", buf, sizeof(buf)) && hostnameValid(String(buf))) strlcpy(s_ntpServer, buf, sizeof(s_ntpServer));
   // OLED-Helligkeit in Prozent; ältere Firmware speicherte den Kontrast 1–255 ("oled")
   if (p.isKey("oledp")) s_oledPct = min((int)p.getUChar("oledp", OLED_BRIGHT_PCT), 100);
@@ -615,10 +599,16 @@ static void settingsJson(String &o)
   o += ",\"lang\":";         o += UI_LANG ? "\"en\"" : "\"de\"";
   o += "},\"timezones\":[";
   bool cfgListed = false;
-  for (int i = 0; i < TIMEZONE_COUNT; i++) {
+  for (int i = 0; i < ZONE_COUNT; i++) {   // january/july: Abstand zu UTC in Minuten
+    const Zone &z = ZONES[i];
     if (i) o += ',';
-    o += "{\"label\":"; jsonStr(o, tr(TIMEZONES[i].label, TIMEZONES[i].labelEn)); o += ",\"tz\":"; jsonStr(o, TIMEZONES[i].tz); o += '}';
-    if (!strcmp(TIMEZONES[i].tz, TZ_INFO)) cfgListed = true;
+    o += "{\"label\":";     jsonStr(o, tr(z.de, z.en));
+    o += ",\"tz\":";        jsonStr(o, z.rule);
+    o += ",\"id\":";        jsonStr(o, z.id);
+    o += ",\"january\":";   o += z.january;
+    o += ",\"july\":";      o += z.july;
+    o += '}';
+    if (!strcmp(z.rule, TZ_INFO)) cfgListed = true;
   }
   if (!cfgListed) { o += ",{\"label\":"; jsonStr(o, tr("aus config.h", "from config.h")); o += ",\"tz\":"; jsonStr(o, TZ_INFO); o += '}'; }
   o += "]}";
@@ -733,7 +723,7 @@ static void handleSettingsPost()
   bool timeChanged = false;
   if (web.hasArg("tz")) {
     const String v = web.arg("tz");
-    if (tzAllowed(v.c_str())) { strlcpy(s_tz, v.c_str(), sizeof(s_tz)); p.putString("tz", s_tz); changed++; timeChanged = true;
+    if (tzKnown(v.c_str())) { strlcpy(s_tz, tzKnown(v.c_str()), sizeof(s_tz)); p.putString("tz", s_tz); changed++; timeChanged = true;
       logMsg(tr("[Web] Zeitzone: %s", "[Web] time zone: %s"), s_tz); }
     else bad(tr("Zeitzone unbekannt", "Unknown time zone"));
   }

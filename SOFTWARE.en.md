@@ -19,6 +19,7 @@ German with the English label in parentheses. Code comments are in German.
 | `…/e_oled.ino` | OLED, 7-segment digits, BOOT button |
 | `…/f_ui_start.ino` | `uiTask` (core 0), `setup()`, `loop()` – the letters set the order in which the Arduino IDE joins the files |
 | `ESP32_OscilloscopeClock_v2.0/config.h` | All settings: time zone, NTP, pins, OLED, beam dwell time, oscilloscope profile, dial |
+| `ESP32_OscilloscopeClock_v2.0/zones.h`, `ESP32S3_TDisplayClock/zones.h` | 35 time zones with daylight saving rule, the same file twice. Generated in `esp32-DigitalRain-Matrix` by `tools/make_zones.py` |
 | `ESP32_OscilloscopeClock_v2.0/DataTable.h` | Vector data for dial, digits and hands – generated with `tools/gen_vectors.py` |
 | `tools/gen_vectors.py` | Generates `DataTable.h` and, with `--vectors`, the preview data `vectors.h` (Python 3, no extra packages) |
 | `ESP32_OscilloscopeClock_v2.0/vectors.h` | Preview data for `/api/vectors`: the same tables as gzip-compressed JSON (approx. 2 KB), generated with `python3 tools/gen_vectors.py --vectors` |
@@ -334,7 +335,7 @@ that group; Wi-Fi networks are kept.
 | OLED registers | `opre`, `oclk`, `ovcm` | `oledPre`, `oledClk`, `oledVcomh` (decimal or 0x..) | SSD1309 pre-charge (0xD9), clock (0xD5), VCOMH (0xDB); default 0x11/0xF0/0x00 (`OLED_PRECHARGE`/`OLED_CLOCK`/`OLED_VCOMH` in `config.h`), `oledTune()`. Shorter OLED current pulses → calmer DAC voltages. Only via `/api/settings`, not in the web interface; “Reset to defaults” leaves them unchanged |
 | Fixed frame rate („Feste Bildrate für Messgeräte“) | `ffps` | on/off | `g_fixedFps`: effective only in profile DIGITAL; `frameDone()` waits at the end of the frame until 1/`FIXED_FPS` (50) s has passed since the frame began; the flicker guard then works with 50 instead of 75 frames/s; the OLED is only refreshed during the frame pause (`g_pauseUntilUs`, `oledSlotFree()`) |
 | Retrace speed („Rücklauf-Tempo“) | `jump` | 0 (instant jump) – 48 (× drawing speed) | `g_jumpSpeed`, only effective in profile ANALOG. With DIGITAL the slider shows a greyed-out 0 (instant jump); the ANALOG value stays saved and reappears when switching back |
-| Time zone („Zeitzone“) | `tz` | list `TIMEZONES[]` (or `TZ_INFO`) | `configTzTime()` again |
+| Time zone („Zeitzone“) | `tz` | rule from `ZONES[]` in `zones.h` (or `TZ_INFO`) | `configTzTime()` again |
 | Real-time clock („Echtzeituhr (RTC)“) | `rtc` | on/off | `rtcApply()`: use the DS3231 on I²C GPIO21/22 (see section real-time clock) |
 | Time server („Zeitserver (NTP)“) | `ntp` | host name, max. 63 characters | first server, `configTzTime()` again |
 | OLED brightness („OLED-Helligkeit“) | `oledp` | 0–100 % (0 = off) | `oledApplyBrightness()`: 0 % = `setPowerSave(1)`, otherwise contrast 1–255. An old value `oled` (contrast) is converted on first start |

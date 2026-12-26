@@ -872,8 +872,8 @@ same font as the full-screen view of the web interface. Nothing needs to be conn
  If no port appears, hold the BOOT button while plugging in the USB cable. With the Arduino IDE: board “LilyGo T-Display-S3”,
  library <b>LovyanGFX</b>. With PlatformIO: <code>pio run -d ESP32S3_TDisplayClock -t upload</code>.</li>
  <li><b>Wi-Fi:</b> on the first start the clock opens the setup network “ScopeClock-S3-Setup”. Connect to it and enter up to
- 8 networks on the page <code>http://192.168.4.1</code>, the clock uses the strongest; it then fetches the time via NTP (time zone in
- <code>config.h</code>, Central Europe by default). If none can be reached, the setup network opens again by itself. In your home network the
+ 8 networks on the page <code>http://192.168.4.1</code>, the clock uses the strongest; it then fetches the time via NTP (time zone selectable on
+ the settings page, Central Europe by default). If none can be reached, the setup network opens again by itself. In your home network the
  page is at <code>http://scope-clock-s3.local</code>. Several clocks number themselves: <code>scope-clock-s3-1.local</code>, <code>scope-clock-s3-2.local</code> …</li>
  <li><b>Settings page:</b> laid out like in the other ESP projects: live picture with the two buttons, view (layout, dial, colour), display
  (brightness, rotation, language), taking the time from the phone, Wi-Fi (networks, password of the setup network, name in the network), status, log
@@ -1112,7 +1112,7 @@ group has “Reset to defaults”; the change can then be undone with “Undo”
  time server is reachable, the clock sets itself again; after a restart the time must be set by hand again.</td></tr>
  <tr><td>Time format</td><td>24 h / 12 h (24 h)</td><td>Display on the OLED and on the web page; 12-hour format with AM/PM. The dial on the oscilloscope is
  independent of this, the debug log always stays at 24 h.</td></tr>
- <tr><td>Time zone</td><td>list (Central Europe)</td><td>Determines the local time including the rules for summer and winter time. Takes effect immediately
+ <tr><td>Time zone</td><td>35 zones (Central Europe)</td><td>Choose from the list or take the zone of the browser with a button. Determines the local time including the rules for summer and winter time. Takes effect immediately
  on the hands, OLED and web page. If the clock is off by whole hours, the time zone is usually wrong.</td></tr>
  <tr><td>Real-time clock (RTC)</td><td>on / off (on)</td><td>Only with a DS3231 module connected (SDA GPIO21, SCL GPIO22). Keeps date and time with its coin cell even after a power failure without internet; updated at every time sync and when the time is set by hand. The status shows “Running”, “Not found” or “Time invalid” (battery empty or new).</td></tr>
  <tr><td>Time server (NTP)</td><td>host name (de.pool.ntp.org)</td><td>Server on the internet from which the clock fetches the exact time – after start-up and then every hour.

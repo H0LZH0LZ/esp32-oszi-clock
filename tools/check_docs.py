@@ -102,6 +102,11 @@ b = os.path.join(ROOT, 'ESP32S3_TDisplayClock', 'DataTable.h')
 if os.path.exists(b) and open(a, 'rb').read() != open(b, 'rb').read():
     errors.append('ESP32S3_TDisplayClock/DataTable.h weicht ab – nach gen_vectors.py neu kopieren')
 
+# 7. Zeitzonen: in beiden Sketchen dieselbe Datei
+z1, z2 = (open(os.path.join(ROOT, d, 'zones.h'), 'rb').read() for d in ('ESP32_OscilloscopeClock_v2.0', 'ESP32S3_TDisplayClock'))
+if z1 != z2:
+    errors.append('zones.h ist in den beiden Sketchen verschieden')
+
 if errors:
     print('\n'.join(errors))
     print(f'check_docs.py: {len(errors)} Fehler')

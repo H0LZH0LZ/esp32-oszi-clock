@@ -1,24 +1,27 @@
 // ===== Demo-Schicht, Teil 2: Einstellungen =====
 (function(){
-const TZ=[["Mitteleuropa (Berlin, Wien, Zürich)","CET-1CEST,M3.5.0,M10.5.0/3"],["Westeuropa (London, Lissabon)","GMT0BST,M3.5.0/1,M10.5.0"],["Osteuropa (Helsinki, Athen)","EET-2EEST,M3.5.0/3,M10.5.0/4"],["Moskau","MSK-3"],["UTC","UTC0"],["USA Ost (New York)","EST5EDT,M3.2.0,M11.1.0"],["USA Zentral (Chicago)","CST6CDT,M3.2.0,M11.1.0"],["USA Mountain (Denver)","MST7MDT,M3.2.0,M11.1.0"],["USA West (Los Angeles)","PST8PDT,M3.2.0,M11.1.0"],["Indien (Delhi)","IST-5:30"],["China (Peking)","CST-8"],["Japan (Tokio)","JST-9"],["Australien Ost (Sydney)","AEST-10AEDT,M10.1.0,M4.1.0/3"]];
-const D={profile:1,dial:0,dialAuto:0,scopeShift:true,beamNs:3000,handPct:55,tickPct:100,digitPct:100,jumpSpeed:24,zblank:false,zblankHigh:true,fixedFps:false,jumpSettleNs:10000,tz:TZ[0][1],ntp:"de.pool.ntp.org",oledPct:50,oledSec:true,oledShift:true,oledFlip:false,lang:/[?&]lang=en\b/.test(location.search)?'en':'de',h12:false,host:'scope-clock',rtc:true};
+const TZ=/*ZONES*/null;   // aus zones.h, setzt tools/gen_demo.py ein
+const D={profile:1,dial:0,dialAuto:0,scopeShift:true,beamNs:3000,handPct:55,tickPct:100,digitPct:100,jumpSpeed:24,zblank:false,zblankHigh:true,fixedFps:false,jumpSettleNs:10000,tz:TZ[0].tz,ntp:"de.pool.ntp.org",oledPct:50,oledSec:true,oledShift:true,oledFlip:false,lang:/[?&]lang=en\b/.test(location.search)?'en':'de',h12:false,host:'scope-clock',rtc:true};
 const S=Object.assign({},D);
+let zoned=false;const zone=()=>{if(!zoned){zoned=true;const z=browserZone(TZ);if(z)S.tz=z.tz}return S.tz};   // die Demo beginnt mit der Uhrzeit des Betrachters
+// Abstand der gewählten Zeitzone zur Zeit des Browsers in ms, mock-api.js zählt ihn zur Uhrzeit dazu
+window.__demoShift=()=>{const n=new Date();n.setMilliseconds(0);try{const p={};new Intl.DateTimeFormat('en-GB',{timeZone:TZ.find(z=>z.tz===zone()).id,year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric',hourCycle:'h23'}).formatToParts(n).forEach(x=>p[x.type]=+x.value);
+ return new Date(p.year,p.month-1,p.day,p.hour,p.minute,p.second)-n}catch(e){return 0}};
 S.test=true;let testTouched=false;setTimeout(()=>{if(!testTouched){S.test=false;window.__demoLog&&window.__demoLog('[Scope] Start-Testbild beendet, Uhr laeuft')}},10000);   // wie die Uhr: Testbild 10 s nach dem Einschalten
-const TZEN=['Central Europe (Berlin, Vienna, Zurich)','Western Europe (London, Lisbon)','Eastern Europe (Helsinki, Athens)','Moscow','UTC','US Eastern (New York)','US Central (Chicago)','US Mountain (Denver)','US Pacific (Los Angeles)','India (Delhi)','China (Beijing)','Japan (Tokyo)','Australia Eastern (Sydney)'];
-const out=()=>Object.assign({},S,{zblankPin:27,fixedFpsHz:50,rtcSda:21,rtcScl:22,defaults:D,timezones:TZ.map(([label,tz],i)=>({label:S.lang==='en'?TZEN[i]:label,tz}))});
+const out=()=>Object.assign({},S,{tz:zone(),zblankPin:27,fixedFpsHz:50,rtcSda:21,rtcScl:22,defaults:D,timezones:TZ.map(z=>({label:S.lang==='en'?z.en:z.de,tz:z.tz,id:z.id,january:z.january,july:z.july}))});
 const J=o=>new Response(JSON.stringify(o),{status:200,headers:{'Content-Type':'application/json'}});
 const prev=window.fetch;
 let lastAuto=Date.now();setInterval(()=>{if(!S.dialAuto){lastAuto=Date.now();return}if(Date.now()-lastAuto>=S.dialAuto*60000){lastAuto=Date.now();prev('/api/dial',{method:'POST',body:new URLSearchParams({style:(S.dial+1)%5})})}},1000);
 window.fetch=async function(url,init){
  const u=String(url).replace(/^https?:\/\/[^/]+/,'').split('?')[0];
- const p=init&&init.body?new URLSearchParams(init.body):new URLSearchParams();
+ const p=init&&init.body?new URLSearchParams(init.body):new URLSearchParams();zone();
  if(u==='/api/settings'&&(!init||!init.method||init.method==='GET'))return J({ok:true,msg:'',settings:out()});
  if(u==='/api/settings'){const e=[];let n=0;
   const num=(k,lo,hi,m)=>{if(!p.has(k))return;const v=+p.get(k);if(Number.isInteger(v)&&v>=lo&&v<=hi){S[k]=v;n++}else e.push(m)};
   num('profile',0,1,'Profil ungültig');num('dial',0,4,'Zifferblatt ungültig');num('beamNs',1000,10000,'Strahlgeschwindigkeit: 1000 bis 10000 ns');
   num('handPct',0,100,'Zeigerhelligkeit: 0 bis 100 %');num('tickPct',0,100,'Helligkeit Minutenstriche: 0 bis 100 %');num('digitPct',0,100,'Helligkeit Ziffern: 0 bis 100 %');num('oledPct',0,100,'OLED-Helligkeit: 0 bis 100 %');for(const k of ['oledSec'])if(p.has(k)){S[k]=p.get(k)==='1';n++}num('jumpSpeed',0,48,'Rücklauf-Tempo: 0 bis 48');
   if(p.has('dialAuto')){const v=+p.get('dialAuto');if([0,1,5,15,60].includes(v)){S.dialAuto=v;n++}else e.push('Zifferblatt-Wechsel: 0, 1, 5, 15 oder 60 Minuten')}
-  if(p.has('tz')){if(TZ.some(z=>z[1]===p.get('tz'))){S.tz=p.get('tz');n++}else e.push('Zeitzone unbekannt')}
+  if(p.has('tz')){if(TZ.some(z=>z.tz===p.get('tz'))){S.tz=p.get('tz');n++}else e.push('Zeitzone unbekannt')}
   if(p.has('ntp')){const h=p.get('ntp');if(/^[A-Za-z0-9.-]{1,63}$/.test(h)){S.ntp=h;n++}else e.push('NTP-Server: nur Buchstaben, Ziffern, Punkt und Bindestrich (max. 63)')}
   if(p.has('jumpSettleNs')){const v=+p.get('jumpSettleNs');if(v>=0&&v<=20000){S.jumpSettleNs=v;n++}else e.push('Verweilen nach Sprüngen: 0 bis 20 µs')}
   if(p.has('oledShift')){S.oledShift=p.get('oledShift')==='1';n++}

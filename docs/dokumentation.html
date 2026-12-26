@@ -881,8 +881,8 @@ dieselbe Schrift wie im Vollbild des Webinterfaces. Es wird nichts angeschlossen
  Erscheint kein Anschluss, den Taster BOOT gedrückt halten, während das USB-Kabel eingesteckt wird. Mit der Arduino IDE: Board
  „LilyGo T-Display-S3“, Bibliothek <b>LovyanGFX</b>. Mit PlatformIO: <code>pio run -d ESP32S3_TDisplayClock -t upload</code>.</li>
  <li><b>WLAN:</b> Beim ersten Start öffnet die Uhr das Setup-WLAN „ScopeClock-S3-Setup“. Damit verbinden und auf der Seite
- <code>http://192.168.4.1</code> bis zu 8 Netze eintragen, die Uhr nimmt das stärkste; danach holt sie die Zeit per NTP (Zeitzone in
- <code>config.h</code>, standardmäßig Mitteleuropa). Ist keins erreichbar, öffnet sich das Setup-WLAN von selbst wieder. Im Heimnetz liegt
+ <code>http://192.168.4.1</code> bis zu 8 Netze eintragen, die Uhr nimmt das stärkste; danach holt sie die Zeit per NTP (Zeitzone auf der
+ Einstellungsseite wählbar, ab Werk Mitteleuropa). Ist keins erreichbar, öffnet sich das Setup-WLAN von selbst wieder. Im Heimnetz liegt
  die Seite unter <code>http://scope-clock-s3.local</code>. Mehrere Uhren nummerieren sich: <code>scope-clock-s3-1.local</code>, <code>scope-clock-s3-2.local</code> …</li>
  <li><b>Einstellungsseite:</b> aufgebaut wie bei den anderen ESP-Projekten: Live-Bild mit den beiden Tasten, Ansicht (Aufteilung, Zifferblatt, Farbe),
  Anzeige (Helligkeit, Drehung, Sprache), Uhrzeit vom Handy übernehmen, WLAN (Netze, Passwort des Setup-WLANs, Name im Netz), Status, Protokoll und
@@ -1125,7 +1125,7 @@ beschrieben wird. Jede Gruppe hat „Auf Standardwerte zurücksetzen“; danach 
  Sobald ein Zeitserver erreichbar ist, stellt sich die Uhr wieder selbst; nach einem Neustart muss von Hand neu gestellt werden.</td></tr>
  <tr><td>Zeitformat</td><td>24 h / 12 h (24 h)</td><td>Darstellung auf dem OLED und auf der Webseite; im 12-Stunden-Format mit AM/PM. Das Zifferblatt am
  Oszilloskop ist davon unabhängig, das Debug-Protokoll bleibt immer bei 24 h.</td></tr>
- <tr><td>Zeitzone</td><td>Liste (Mitteleuropa)</td><td>Bestimmt die Ortszeit einschließlich der Regeln für Sommer- und Winterzeit. Wirkt sofort auf Zeiger,
+ <tr><td>Zeitzone</td><td>35 Zonen (Mitteleuropa)</td><td>Auswahl aus der Liste oder per Knopf die Zone des Browsers. Bestimmt die Ortszeit einschließlich der Regeln für Sommer- und Winterzeit. Wirkt sofort auf Zeiger,
  OLED und Webseite. Geht die Uhr um ganze Stunden falsch, ist meist die Zeitzone falsch gewählt.</td></tr>
  <tr><td>Echtzeituhr (RTC)</td><td>an / aus (an)</td><td>Nur mit DS3231-Modul (SDA GPIO21, SCL GPIO22): hält die Uhrzeit mit Knopfzelle auch nach einem Stromausfall ohne Internet. Status: „Läuft“, „Nicht gefunden“ oder „Zeit ungültig“.</td></tr>
  <tr><td>Zeitserver (NTP)</td><td>Hostname (de.pool.ntp.org)</td><td>Server im Internet, von dem die Uhr die genaue Zeit holt – nach dem Start und danach stündlich.

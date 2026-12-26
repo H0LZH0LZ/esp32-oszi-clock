@@ -26,7 +26,7 @@ optionalem 2,42"-OLED.
 - **Core 0** übernimmt WLAN, NTP und das OLED. WLAN und der Display-Bus werden dort initialisiert, damit ihre
   Interrupts den Zeichenpfad nicht stören.
 - NTP über das eingebaute SNTP des ESP32. Die `NTPtimeESP`-Bibliothek entfällt.
-  Zeitzone mit automatischer Sommer-/Winterzeit, stündliches Nachsynchronisieren.
+  35 Zeitzonen zur Auswahl (oder die des Browsers) mit automatischer Sommer-/Winterzeit, stündliches Nachsynchronisieren.
 - Neue Zeichenroutine mit konstanter Strahlgeschwindigkeit: Alle Linien und Zeiger sind gleich hell, auch schräge. Die Geschwindigkeit ist für ältere Röhrenoszilloskope ausgelegt (ca. 205 Bilder/s, einstellbar). Ein Flimmerschutz hält die Bildrate auch bei langen Verweilzeiten über 75 Bilder/s.
 - Kaum sichtbare Rücklaufspuren: optimierte Zeichenreihenfolge, schnelle gebremste Sprünge, Sekundenzeiger als Hin- und Rückweg.
 - Optionales OLED (im Prototyp verbaut; die Uhr läuft auch ohne) als reine Textanzeige: Uhrzeit (24h) im 7-Segment-Stil, Kalenderwoche und Datum mit kleinen 7-Segment-Ziffern, Netzwerkname und Signalstärke (dBm), alles horizontal und vertikal zentriert, mit Pixel-Shift gegen Einbrennen.

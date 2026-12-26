@@ -17,6 +17,7 @@ Diese Datei beschreibt, wie die Firmware aufgebaut ist. Für Verdrahtung und Geh
 | `…/e_oled.ino` | OLED, 7-Segment-Ziffern, BOOT-Taster |
 | `…/f_ui_start.ino` | `uiTask` (Kern 0), `setup()`, `loop()` – die Buchstaben legen die Reihenfolge fest, in der die Arduino-IDE die Dateien zusammenfügt |
 | `ESP32_OscilloscopeClock_v2.0/config.h` | Alle Einstellungen: Zeitzone, NTP, Pins, OLED, Strahlgeschwindigkeit, Oszilloskop-Profil, Zifferblatt |
+| `ESP32_OscilloscopeClock_v2.0/zones.h`, `ESP32S3_TDisplayClock/zones.h` | 35 Zeitzonen mit Sommerzeit-Regel, zweimal dieselbe Datei. Erzeugt in `esp32-DigitalRain-Matrix` von `tools/make_zones.py` |
 | `ESP32_OscilloscopeClock_v2.0/DataTable.h` | Vektordaten für Zifferblatt, Ziffern und Zeiger – erzeugt mit `tools/gen_vectors.py` |
 | `tools/gen_vectors.py` | Erzeugt `DataTable.h` und mit `--vectors` die Vorschau-Daten `vectors.h` (Python 3, keine Zusatzpakete) |
 | `ESP32_OscilloscopeClock_v2.0/vectors.h` | Vorschau-Daten für `/api/vectors`: dieselben Tabellen als gzip-komprimiertes JSON (ca. 2 KB), fertig erzeugt mit `python3 tools/gen_vectors.py --vectors` |
@@ -327,7 +328,7 @@ Knopf „Auf Standardwerte zurücksetzen“: Er löscht nur die gespeicherten We
 | OLED-Register | `opre`, `oclk`, `ovcm` | `oledPre`, `oledClk`, `oledVcomh` (dezimal oder 0x..) | SSD1309-Vorladung (0xD9), Takt (0xD5), VCOMH (0xDB); Standard 0x11/0xF0/0x00 (`OLED_PRECHARGE`/`OLED_CLOCK`/`OLED_VCOMH` in `config.h`), `oledTune()`. Kürzere Stromstöße des OLED → ruhigere DAC-Spannungen. Nur über `/api/settings`, nicht im Webinterface; „Auf Standardwerte zurücksetzen“ lässt sie unverändert |
 | Feste Bildrate für Messgeräte | `ffps` | an/aus | `g_fixedFps`: nur im Profil DIGITAL wirksam; `frameDone()` wartet am Bildende, bis 1/`FIXED_FPS` (50) s seit Bildbeginn vergangen ist; der Flimmerschutz rechnet dann mit 50 statt 75 Bildern/s; das OLED wird nur in der Bildpause aufgefrischt (`g_pauseUntilUs`, `oledSlotFree()`) |
 | Rücklauf-Tempo | `jump` | 0 (sofortiger Sprung) – 48 (× Zeichentempo) | `g_jumpSpeed`, nur im Profil ANALOG wirksam. Bei DIGITAL zeigt der Regler ausgegraut 0 (sofortiger Sprung); der ANALOG-Wert bleibt gespeichert und erscheint beim Zurückschalten wieder |
-| Zeitzone | `tz` | Liste `TIMEZONES[]` (bzw. `TZ_INFO`) | `configTzTime()` neu |
+| Zeitzone | `tz` | Regel aus `ZONES[]` in `zones.h` (bzw. `TZ_INFO`) | `configTzTime()` neu |
 | Echtzeituhr (RTC) | `rtc` | an/aus | `rtcApply()`: DS3231 an I²C GPIO21/22 nutzen (siehe Abschnitt Echtzeituhr) |
 | Zeitserver (NTP) | `ntp` | Hostname, max. 63 Zeichen | erster Server, `configTzTime()` neu |
 | OLED-Helligkeit | `oledp` | 0–100 % (0 = aus) | `oledApplyBrightness()`: 0 % = `setPowerSave(1)`, sonst Kontrast 1–255. Ein alter Wert `oled` (Kontrast) wird beim ersten Start umgerechnet |

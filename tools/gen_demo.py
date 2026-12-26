@@ -29,6 +29,7 @@ DEMO = os.path.join(ROOT, 'web', 'demo')
 OUT = os.path.join(ROOT, 'docs', 'demo', 'index.html')
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import gen_webpage  # noqa: E402
+from zones import zones_json  # noqa: E402
 
 
 def read(p):
@@ -94,6 +95,8 @@ def main():
     assert '/*VEC*/null' in api
     api = api.replace('/*VEC*/null', json.dumps(vectors(), separators=(',', ':')), 1)
     settings = read(os.path.join(DEMO, 'mock-settings.js'))
+    assert '/*ZONES*/null' in settings
+    settings = settings.replace('/*ZONES*/null', zones_json(rules=True), 1)
     ui = read(os.path.join(DEMO, 'demo-ui.js'))
 
     page = ('<!doctype html>\n<html lang="de"><head><meta charset="utf-8">\n'

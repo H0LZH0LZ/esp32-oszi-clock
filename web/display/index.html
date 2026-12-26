@@ -163,7 +163,10 @@ button.danger{background:var(--card2);color:var(--err);border-color:var(--err)}
 
 <h2 id="s_time" data-i="s_time">Uhrzeit</h2>
 <section class="card">
-<small data-i="h_time">Mit Internet stellt sich die Uhr von selbst, auch auf Sommerzeit. Die Zeitzone steht in config.h, ab Werk Mitteleuropa.</small>
+<small data-i="h_time">Mit Internet stellt sich die Uhr von selbst, auch auf Sommer- und Winterzeit.</small>
+<label for="zone" data-i="zone">Zeitzone</label>
+<select id="zone"></select>
+<button type="button" class="sec" id="zoneBtn" data-i="zonebtn">Zeitzone dieses Browsers übernehmen</button>
 <button type="button" class="sec" id="phoneBtn" data-i="phone">Uhrzeit von diesem Gerät übernehmen</button>
 <small data-i="h_phone">Für den Betrieb ohne Internet. Ohne Strom vergisst das Board die Uhrzeit.</small>
 </section>
@@ -220,7 +223,7 @@ s_view:'View',s_show:'Display',s_time:'Time',s_wifi:'Wi-Fi',s_status:'Status',s_
 kboot:'short: colour · long: rotate',kkey:'short: view · long: dial',cap:'Live picture of the display. The buttons work like those on the board.',
 lay:'Layout',lay0:'Landscape',lay1:'With calendar',lay2:'Portrait',dial:'Dial',tint:'Colour',tint0:'Green',tint1:'Emerald',tint3:'Grey',
 bright:'Brightness',rot:'Turn the display by 180°',lang:'Language on the display',
-h_time:'With internet the clock sets itself, including daylight saving time. The time zone is in config.h, Central Europe by default.',phone:'Take the time from this device',h_phone:'For use without internet. Without power the board forgets the time.',
+h_time:'With internet the clock sets itself, including summer and winter time.',zone:'Time zone',zonebtn:'Use the time zone of this browser',phone:'Take the time from this device',h_phone:'For use without internet. Without power the board forgets the time.',
 nets:'Saved networks',ssid:'Network name (SSID)',npw:'Password',h_npw:'Leave empty for open networks. Up to 8 networks, the board picks the strongest.',netsave:'Save network and connect',
 appw:'Password of the setup Wi-Fi',save:'Save',h_appw:'8–63 characters, save empty = open. Applies the next time it opens. Forgotten? Hold both buttons for 5 s, that erases all networks and the password.',
 host:'Name in the network',h_host:'Letters, digits and hyphens. Several boards on the same network number themselves: the first is called …-1.local, the next -2. The first one also answers to the name without a number.',loading:'Loading …',
@@ -310,7 +313,7 @@ function label(k){$('v_'+k).textContent=$(k).value+' %'}
 function show(c){cfg=c;const act=document.activeElement;
  RANGES.forEach(k=>{const e=$(k),[v,min,max]=c.p[k];e.min=min;e.max=max;if(act!==e||!busy)e.value=v;label(k)});
  CHECKS.forEach(k=>$(k).checked=!!c.p[k][0]);SEGS.forEach(k=>$(k+c.p[k][0]).checked=true);
- $('dial').value=c.p.dial[0];if(act!==$('host'))$('host').value=c.host;
+ zones();$('dial').value=c.p.dial[0];if(act!==$('host'))$('host').value=c.host;
  $('h_wifi').textContent=T('Im Heimnetz erreichst du diese Seite unter http://'+c.host+'.local. Das WLAN braucht die Uhr nur, um sich zu stellen.','In your home network this page is at http://'+c.host+'.local. The clock only needs Wi-Fi to set itself.')}
 // Beim Schieben höchstens eine Anfrage gleichzeitig, der letzte Wert gewinnt
 let busy=false,queue=null;
@@ -328,6 +331,18 @@ RANGES.forEach(k=>{const e=$(k);e.addEventListener('input',()=>{label(k);send({[
 CHECKS.forEach(k=>$(k).addEventListener('change',()=>send({[k]:$(k).checked?1:0})));
 SEGS.forEach(k=>$(k).querySelectorAll('input').forEach(r=>r.addEventListener('change',()=>send({[k]:r.value}))));
 $('dial').addEventListener('change',()=>send({dial:$('dial').value}));
+// ---- Zeitzone (Liste aus zones.h, setzt tools/gen_s3page.py ein) ----
+const ZONES=/*ZONES*/[];
+function zones(){const e=$('zone');if(e.dataset.l!==lang){e.dataset.l=lang;const std=z=>Math.min(z.january,z.july);
+  const utc=m=>'UTC'+(m<0?'−':'+')+Math.floor(Math.abs(m)/60)+(m%60?':'+String(Math.abs(m)%60).padStart(2,'0'):'');
+  e.replaceChildren(...[...ZONES].sort((a,b)=>std(a)-std(b)).map(z=>new Option(utc(std(z))+'  '+z[lang],z.i)))}
+ if(document.activeElement!==e)e.value=cfg.p.zone[0]}
+// Zone des Browsers: gleicher Name, sonst gleicher Abstand zu UTC im Januar, im Juli und heute
+function browserZone(){const y=new Date().getFullYear(),off=m=>-new Date(y,m,1,12).getTimezoneOffset();let id='';
+ try{id=Intl.DateTimeFormat().resolvedOptions().timeZone}catch(e){}
+ return ZONES.find(z=>z.id===id)||ZONES.find(z=>z.january===off(0)&&z.july===off(6)&&[off(0),off(6)].includes(-new Date().getTimezoneOffset()))}
+$('zone').addEventListener('change',()=>{const v=$('zone').value;$('zone').blur();send({zone:v})});
+$('zoneBtn').addEventListener('click',()=>{const z=browserZone();if(z)send({zone:z.i});else note(false,T('Keine passende Zeitzone gefunden','No matching time zone found'))});
 async function call(u,d,ok){try{const r=await fetch(u,{method:'POST',body:new URLSearchParams(d)});if(!r.ok)throw 0;const c=await r.json();if(c.p)show(c);if(ok)note(true,ok)}catch(e){lost()}}
 $('phoneBtn').addEventListener('click',()=>call('/api/time',{t:Date.now(),force:1},T('Uhrzeit übernommen ✓','Time taken ✓')));
 $('defBtn').addEventListener('click',()=>{if(confirm(T('Alle Einstellungen auf Standard zurücksetzen? Das WLAN bleibt gespeichert.','Reset all settings to defaults? The Wi-Fi stays saved.')))call('/api/defaults',{},T('Zurückgesetzt ✓','Reset ✓'))});

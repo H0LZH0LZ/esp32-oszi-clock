@@ -136,6 +136,7 @@ struct StoredNet {
 };
 
 #include "DataTable.h"
+#include "zones.h"            // Zeitzonen zur Auswahl, in allen Projekten dieselbe Datei
 #include "webpage.h"          // Webinterface, gzip-komprimiert (aus web/index.html, tools/gen_webpage.py)
 #include "font.h"             // Schrift des Webinterfaces (2 Schnitte WOFF2, PROGMEM, ca. 30 KB)
 #include "icon.h"             // App-Symbol (SVG/PNG) und Manifest für den Startbildschirm
@@ -147,7 +148,7 @@ struct StoredNet {
   #error "Dieses Projekt benötigt einen klassischen ESP32 (mit DAC an GPIO25/26). Board: 'ESP32 Dev Module'."
 #endif
 
-#define FW_VERSION "2.0.1"
+#define FW_VERSION "2.1.0"
 // Grundversion, die letzte Stelle zählt der Bau selbst hoch: tools/version.py
 #ifdef BUILD_VERSION
 #define VERSION_TEXT_(x) #x

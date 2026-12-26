@@ -8,6 +8,8 @@ import re
 import shutil
 from pathlib import Path
 
+from zones import zones_json
+
 ROOT = Path(__file__).resolve().parent.parent
 WEB, OUT = ROOT / "web/display", ROOT / "docs/display"
 DEMO = ('<div class="demo"><span data-i="demo"><b>Demo:</b> Das ist die Seite, die dein Board ausliefert. Die Uhr läuft mit dem Code der Firmware, '
@@ -20,6 +22,8 @@ def c_array(name, data):
 
 
 page = (WEB / "index.html").read_text(encoding="utf-8")
+assert "/*ZONES*/[]" in page
+page = page.replace("/*ZONES*/[]", zones_json())
 device = page.replace("<script>/*CLOCK*/</script>\n", "").replace("<script>/*MOCK*/</script>\n", "")
 device = re.sub(r"<!--.*?-->\n?", "", device, flags=re.S)
 gz = gzip.compress(device.encode(), 9, mtime=0)

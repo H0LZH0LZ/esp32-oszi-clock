@@ -34,6 +34,7 @@
 #include "log.h"
 #include "names.h"
 #include "net.h"
+#include "zones.h"
 #include "webpage.h"   // erzeugt von tools/gen_s3page.py
 
 // ---- Display: ST7789 an 8-Bit-Parallelbus --------------------------------------------
@@ -75,6 +76,7 @@ static uint32_t noteUntil = 0;
 static bool dirty = true;
 static const int BRIGHT_DEFAULT = BACKLIGHT * 100 / 255;
 static int bright = BRIGHT_DEFAULT;     // Hintergrundbeleuchtung in %
+static int zone = START_ZONE;           // Zeitzone, Nummer in zones.h
 static uint32_t frameNo = 1;            // zählt jedes gezeichnete Bild, für das Live-Bild der Seite
 static volatile uint8_t timeSource = 0; // 0 = keine, 1 = Browser, 2 = Internet
 
@@ -85,6 +87,7 @@ static void saveView()
   prefs.putUChar("lay", view.layout); prefs.putUChar("tint", view.tint);
   prefs.putUChar("dial", view.dial);  prefs.putBool("flip", flip);
   prefs.putUChar("lang", view.lang);  prefs.putUChar("bright", bright);
+  prefs.putUChar("zone", zone);
 }
 
 static void showNote(const char *fmt, const char *arg)
@@ -193,12 +196,12 @@ static void result(const char *code) { json(String("{\"r\":\"") + code + "\"}");
 // ---- Einstellungen: Name, kleinster und größter Wert, Standard ----
 struct Param { const char *key; int min, max, def; };
 static const Param PARAMS[] = {{"lay", 0, 2, START_LAYOUT}, {"dial", 0, s3::DIAL_COUNT - 1, START_DIAL}, {"tint", 0, s3::TINT_COUNT - 1, START_TINT},
-                               {"flip", 0, 1, 0}, {"bright", 5, 100, BRIGHT_DEFAULT}, {"lang", 0, 1, UI_LANG}};
+                               {"flip", 0, 1, 0}, {"bright", 5, 100, BRIGHT_DEFAULT}, {"lang", 0, 1, UI_LANG}, {"zone", 0, ZONE_COUNT - 1, START_ZONE}};
 static const int PARAM_COUNT = sizeof PARAMS / sizeof PARAMS[0];
 
 static int getParam(int i)
 {
-  const int v[] = {view.layout, view.dial, view.tint, flip, bright, view.lang};
+  const int v[] = {view.layout, view.dial, view.tint, flip, bright, view.lang, zone};
   return v[i];
 }
 
@@ -212,6 +215,7 @@ static void setParam(int i, int v)
     case 3: flip = v; break;
     case 4: bright = v; lcd.setBrightness(255 * bright / 100); break;
     case 5: view.lang = v; net::setEnglish(v); break;
+    case 6: zone = v; setenv("TZ", ZONES[v].rule, 1); tzset(); break;
   }
   dirty = true;
 }
@@ -236,7 +240,7 @@ static void postConfig()
 
 static void postDefaults()
 {
-  for (int i = 0; i < PARAM_COUNT; i++) if (i != 5) setParam(i, PARAMS[i].def);   // die Sprache bleibt
+  for (int i = 0; i < PARAM_COUNT; i++) if (i < 5) setParam(i, PARAMS[i].def);   // Sprache und Zeitzone bleiben
   saveView();
   logbook::add("%s", tr("Einstellungen auf Standard", "Settings reset to defaults"));
   sendConfig();
@@ -385,6 +389,8 @@ void setup()
   view.lang   = prefs.getUChar("lang", UI_LANG) ? 1 : 0;
   bright      = constrain(int(prefs.getUChar("bright", BRIGHT_DEFAULT)), 5, 100);
 
+  zone        = constrain(int(prefs.getUChar("zone", START_ZONE)), 0, ZONE_COUNT - 1);
+
   lcd.init();
   lcd.setBrightness(255 * bright / 100);
   s3::buildLut(view.tint);
@@ -395,7 +401,7 @@ void setup()
     if (timeSource != 2) logbook::add("%s", tr("Uhrzeit aus dem Internet erhalten", "Time received from the internet"));
     timeSource = 2;
   });
-  configTzTime(TZ_INFO, NTP_SERVER_1, NTP_SERVER_2, NTP_SERVER_3);
+  configTzTime(ZONES[zone].rule, NTP_SERVER_1, NTP_SERVER_2, NTP_SERVER_3);
   logbook::add("ESP32S3 T-Display Clock %s", FW_VERSION);
   net::setEnglish(view.lang);
   net::begin();

@@ -29,7 +29,7 @@ This documentation quotes the German labels and adds the English label in parent
 - **Core 1** does nothing but generate the X/Y signals (GPIO25/26) – no pauses, no locks.
 - **Core 0** handles Wi-Fi, NTP and the OLED. Wi-Fi and the display bus are initialised there so
   that their interrupts never disturb the drawing path.
-- NTP via the ESP32's built-in SNTP client (no `NTPtimeESP` library). Time zone with automatic
+- NTP via the ESP32's built-in SNTP client (no `NTPtimeESP` library). 35 time zones to choose from (or that of the browser) with automatic
   daylight saving time, re-sync every hour.
 - New drawing engine with constant beam speed: all lines and hands are equally bright, including
   diagonals. The speed is chosen for older CRT oscilloscopes (approx. 205 frames/s, adjustable). A flicker guard keeps

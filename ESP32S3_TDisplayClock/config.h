@@ -1,11 +1,11 @@
 // =============================================================================
 // ESP32S3 T-Display Clock – Startwerte und Pins (LILYGO T-Display-S3, 1,9" ST7789, 170 × 320)
-// Ansicht, Farbe, Zifferblatt, Drehung, Helligkeit und Sprache stellt man an der Uhr oder auf ihrer
+// Ansicht, Farbe, Zifferblatt, Drehung, Helligkeit, Sprache und Zeitzone stellt man an der Uhr oder auf ihrer
 // Einstellungsseite um, sie liegen im Flash (NVS); die Werte hier gelten nur für den ersten Start.
 // =============================================================================
 #pragma once
 
-#define FW_VERSION "1.0"
+#define FW_VERSION "1.1.0"
 // Grundversion, die letzte Stelle zählt der Bau selbst hoch: tools/version.py
 #ifdef BUILD_VERSION
 #define VERSION_TEXT_(x) #x
@@ -15,7 +15,7 @@
 #endif
 
 // ---- Uhrzeit -----------------------------------------------------------------
-#define TZ_INFO      "CET-1CEST,M3.5.0,M10.5.0/3"   // POSIX-Zeitzone (Mitteleuropa)
+#define START_ZONE   0                              // Zeitzone, Nummer in zones.h (0 = Mitteleuropa), auf der Seite einstellbar
 #define NTP_SERVER_1 "de.pool.ntp.org"
 #define NTP_SERVER_2 "pool.ntp.org"
 #define NTP_SERVER_3 "time.nist.gov"
