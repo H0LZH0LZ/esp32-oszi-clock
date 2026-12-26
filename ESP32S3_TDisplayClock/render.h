@@ -262,6 +262,9 @@ static void dateText(char *b, int n, int Y, int M, int D, int lang)
 
 static void setFormat(int layout) { if (layout == 2) { W = 170; H = 320; } else { W = 320; H = 170; } }
 
+// Schrift der Datumszeile: das längere englische Datum passt nur in der kleineren
+static const S3Font &dateFont(const char *s, int room) { return textWidth(F15, s) <= room ? F15 : F12; }
+
 // Uhr zeichnen. note: kurzer Hinweis unten (z. B. „Farbe: Mint“) oder nullptr
 static void renderClock(const View &v, int Y, int M, int D, int h, int m, int s, const char *note)
 {
@@ -273,7 +276,7 @@ static void renderClock(const View &v, int Y, int M, int D, int h, int m, int s,
   if (v.layout == 0) {
     dial({4, 4, 162}, v.dial, h, m, s, true);
     text(F34, 244, 84, tb, 255, 1);
-    text(F15, 244, 110, db, 230, 1);
+    text(dateFont(db, 146), 244, 110, db, 230, 1);
     if (note) text(F12, 244, 160, note, 170, 1);
   } else if (v.layout == 1) {
     dial({6, 10, 150}, v.dial, h, m, s, true);
@@ -284,7 +287,7 @@ static void renderClock(const View &v, int Y, int M, int D, int h, int m, int s,
   } else {
     dial({4, 38, 162}, v.dial, h, m, s, true);
     text(F30, 85, 250, tb, 255, 1);
-    text(F15, 85, 278, db, 230, 1);
+    text(dateFont(db, 160), 85, 278, db, 230, 1);
     if (note) text(F12, 85, 308, note, 170, 1);
   }
 }

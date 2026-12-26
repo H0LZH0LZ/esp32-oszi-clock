@@ -8,14 +8,11 @@ static s3::View view{0, 0, 0, 0};
 static uint32_t rgba[s3::MAXPIX];
 
 #define EXPORT(name) __attribute__((export_name(name)))
-EXPORT("setup") void setup(int lang) { view.lang = lang; s3::buildLut(view.tint); }
-EXPORT("press") void press(int key, int isLong)   // key: 0 = BOOT, 1 = KEY, wie im Sketch (Drehen macht die Seite)
+EXPORT("set") void set(int layout, int dial, int tint, int lang)
 {
-  if (key && !isLong) view.layout = (view.layout + 1) % 3;
-  if (key && isLong) view.dial = (view.dial + 1) % s3::DIAL_COUNT;
-  if (!key && !isLong) { view.tint = (view.tint + 1) % s3::TINT_COUNT; s3::buildLut(view.tint); }
+  if (tint != view.tint || !s3::LUT24[255]) s3::buildLut(tint);
+  view = {layout, dial, tint, lang};
 }
-EXPORT("layout") int layout() { return view.layout; }
 EXPORT("render") uint32_t *render(int Y, int M, int D, int h, int m, int s)
 {
   s3::renderClock(view, Y, M, D, h, m, s, nullptr);

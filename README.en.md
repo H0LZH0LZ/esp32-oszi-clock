@@ -71,7 +71,7 @@ This documentation quotes the German labels and adds the English label in parent
   Analog Discovery 2.
 - **New: display clock for the LILYGO T-Display-S3** ([`ESP32S3_TDisplayClock/`](ESP32S3_TDisplayClock/)): the same clock without an
   oscilloscope on the 1.9″ display of the ESP32-S3 – three views (landscape, landscape with month calendar, portrait) and five
-  glow colours, switched with the two buttons, installed in the browser (documentation section 6.5).
+  glow colours, switched with the two buttons, installed in the browser (documentation section 6.5). With a settings page in the browser ([demo](https://h0lzh0lz.github.io/esp32-oszi-clock/display/?lang=en)).
 
 ## Pictures
 

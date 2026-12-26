@@ -1,7 +1,7 @@
 // =============================================================================
 // ESP32S3 T-Display Clock – Startwerte und Pins (LILYGO T-Display-S3, 1,9" ST7789, 170 × 320)
-// Ansicht, Farbe, Zifferblatt und Drehung werden mit den Tastern umgeschaltet und im
-// Flash (NVS) gespeichert; die Werte hier gelten nur für den ersten Start.
+// Ansicht, Farbe, Zifferblatt, Drehung, Helligkeit und Sprache stellt man an der Uhr oder auf ihrer
+// Einstellungsseite um, sie liegen im Flash (NVS); die Werte hier gelten nur für den ersten Start.
 // =============================================================================
 #pragma once
 

@@ -61,7 +61,7 @@ optionalem 2,42"-OLED.
   HP 54200A und Digilent Analog Discovery 2.
 - **Neu: Display-Uhr für das LILYGO T-Display-S3** ([`ESP32S3_TDisplayClock/`](ESP32S3_TDisplayClock/)): dieselbe Uhr ohne Oszilloskop auf dem
   1,9″-Display des ESP32-S3 – drei Ansichten (quer, quer mit Monatskalender, hoch) und fünf Leuchtfarben, umschaltbar mit den
-  beiden Tastern, Installation im Browser (Doku Abschnitt 6.5).
+  beiden Tastern, Installation im Browser (Doku Abschnitt 6.5). Mit Einstellungsseite im Browser ([Demo](https://h0lzh0lz.github.io/esp32-oszi-clock/display/?lang=de)).
 
 ## Bilder
 

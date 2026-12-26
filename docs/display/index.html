@@ -1,18 +1,440 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Oszi-Uhr – Display</title><meta name="robots" content="noindex">
-<style>body{margin:0;min-height:100vh;display:grid;place-content:center;gap:12px;background:#050805;color:#b6ffc4;font:16px system-ui,sans-serif}canvas{width:min(100vw,640px);height:auto}div{display:flex;gap:8px;justify-content:center}button{min-height:44px;padding:0 20px;font:inherit;color:inherit;background:#0c140c;border:1px solid #3dff6a;border-radius:4px}</style></head>
-<body><canvas id="lcd" width="320" height="170" role="img" aria-label="Display"></canvas><div><button type="button" id="boot">BOOT</button><button type="button" id="key">KEY</button></div>
+<!--
+  Einstellungsseite der Display-Uhr für das T-Display-S3. Quelle für ESP32S3_TDisplayClock/webpage.h (liefert die Uhr aus)
+  und für die Demo docs/display/ (dieselbe Seite plus mock.js); beides baut tools/build_s3_demo.sh.
+  Aufbau wie in den anderen ESP-Projekten (Vorlage: esp32-retro-clock, gleicher Autor).
+-->
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<title>Oszi-Uhr – Demo der Display-Uhr</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23050805'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%233dff6a' stroke-width='2.5'/%3E%3Cpath d='M16 10v6l4 3' fill='none' stroke='%233dff6a' stroke-width='2.5'/%3E%3C/svg%3E">
+<script>/* Hell/Dunkel wie die Projektseite (gleicher Schlüssel), sonst nach Systemeinstellung */
+function thm(t){var d=document.documentElement;t==="light"||t==="dark"?d.setAttribute("data-theme",t):d.removeAttribute("data-theme")}
+try{thm(localStorage.getItem("scopes3.theme"));if(localStorage.getItem("scopes3.navoff")==="1")document.documentElement.classList.add("navoff")}catch(e){}</script>
+<style>
+@font-face{font-family:'Raleway';src:url(font.woff2) format('woff2');font-weight:100 900;font-display:swap}
+:root{color-scheme:light dark;--rad:4px;--bg:#f2f2f5;--card:#fff;--card2:#f2f2f5;--fg:#000;--mute:#38383d;--line:#e3e3e8;--hov:#e9e9ee;
+ --acc:#0a7d44;--accfg:#fff;--ok:#1e7e34;--warn:#c2410c;--err:#c62828;
+ --sans:'Raleway',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark;--bg:#000;--card:#1c1c1e;--card2:#000;--fg:#fff;--mute:#d0d0d6;--line:#2c2c2e;--hov:#2c2c2e;--acc:#30d158;--accfg:#000;--ok:#30d158;--warn:#ff9f0a;--err:#ff6b6b}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#000;--card:#1c1c1e;--card2:#000;--fg:#fff;--mute:#d0d0d6;--line:#2c2c2e;--hov:#2c2c2e;--acc:#30d158;--accfg:#000;--ok:#30d158;--warn:#ff9f0a;--err:#ff6b6b}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--card)}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--fg);font:300 16px/1.45 var(--sans);letter-spacing:.01em;
+ font-variant-numeric:lining-nums;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;
+ padding:0 env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
+input,button,select{font-family:inherit;letter-spacing:inherit;color:inherit}
+b,strong{font-weight:600}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+h1{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;height:64px;margin:0;padding:env(safe-area-inset-top,0) 16px 0 10px;
+ background:var(--card);border-bottom:1px solid var(--line);font-size:17px;font-weight:600}
+h1 .tag{font-size:12px;font-weight:600;padding:2px 7px;border-radius:var(--rad);background:var(--acc);color:var(--accfg)}
+h1 .tag:empty{display:none}
+main{max-width:680px;margin:0 auto;padding:8px 16px 16px}
+h2{font-size:18px;font-weight:700;margin:24px 0 8px;scroll-margin-top:var(--top,72px)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);padding:2px 16px 16px}
+label,.lbl{display:block;margin:14px 0 6px;font-size:14px;color:var(--mute)}
+input[type=text],input[type=password],input[type=number]{width:100%;min-height:44px;padding:10px 12px;font-size:17px;font-weight:400;
+ border:1px solid var(--line);border-bottom-color:var(--mute);border-radius:var(--rad);background:var(--card2)}
+input:focus{outline:2px solid var(--acc);outline-offset:-1px}
+input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--acc)}
+input[type=checkbox]{accent-color:var(--acc);width:20px;height:20px;margin:0;flex:none}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}.row>div{flex:1;min-width:130px}
+button{display:block;width:100%;min-height:44px;margin-top:16px;padding:10px 16px;font-size:16px;font-weight:600;
+ border:1px solid transparent;border-radius:var(--rad);background:var(--acc);color:var(--accfg);cursor:pointer}
+button:hover{opacity:.85}
+button.sec{background:var(--card2);color:var(--fg);border-color:var(--line)}button.sec:hover{background:var(--hov);opacity:1}
+.btns{display:flex;gap:8px;flex-wrap:wrap}.btns button{flex:1;min-width:120px;width:auto}
+.seg{display:flex;border:1px solid var(--line);border-radius:var(--rad);overflow:hidden;background:var(--card2)}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;margin:0;padding:4px 6px;font-size:15px;color:var(--fg);cursor:pointer}
+.seg label+input+label{border-left:1px solid var(--line)}.seg input:checked+label{background:var(--acc);color:var(--accfg);font-weight:600}
+.seg label{flex-direction:column}.seg label small{display:block;margin:2px 0 0;font-size:13px;font-weight:400;color:inherit;opacity:.8}
+.seg input:focus-visible+label{outline:2px solid var(--acc);outline-offset:-2px}
+.rng{display:flex;align-items:center;gap:12px}.rng input{flex:1;min-width:0}
+.val{flex:none;min-width:2.6em;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:8px}.chk label{margin:0;font-size:16px;color:var(--fg)}
+small,.hint{display:block;margin-top:8px;font-size:14px;line-height:1.4;color:var(--mute)}
+.inl{display:flex;gap:8px}.inl input{flex:1;min-width:0}.inl button{width:auto;margin:0;flex:none}
+/* WLAN-Listen: gespeicherte Netze und Netzsuche */
+.list{list-style:none;margin:8px 0 0;padding:0;border:1px solid var(--line);border-radius:var(--rad);background:var(--card2)}.list:empty{display:none}
+.list li{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:4px 12px;border-bottom:1px solid var(--line)}.list li:last-child{border-bottom:0}
+.list li>span:first-child{min-width:0;overflow-wrap:anywhere}.list li.cur>span:first-child{font-weight:600}
+.list li button{width:auto;margin:0;min-height:44px;padding:0 12px;flex:none}.list li.msg{color:var(--mute)}
+.list li.tap{cursor:pointer}.list li.tap:hover,.list li.tap:focus{background:var(--hov);outline:none}
+.list .bars{flex:none;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+small.first{margin:0 0 4px}
+/* Zugangsdaten: gespeicherte nie anzeigen, nur den Zustand */
+.key .st{font-weight:600}.key .st.on{color:var(--ok)}
+.key .inl button{min-width:96px}
+/* Status: Zeile mit Beschreibung links, Wert rechts */
+.srow{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.srow:last-child{border-bottom:0}
+.srow .k{flex:1;min-width:0}.srow .k small{margin-top:2px;font-size:13px}
+.srow .v{flex:none;max-width:55%;text-align:right;font-weight:600;font-variant-numeric:tabular-nums;word-break:break-word}
+.v.ok{color:var(--ok)}.v.warn{color:var(--warn)}.v.err{color:var(--err)}
+#msg{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:30;max-width:calc(100% - 32px);margin:0;padding:8px 14px;
+ transform:translateX(-50%);background:var(--card);border:1px solid var(--line);border-radius:var(--rad);box-shadow:0 2px 10px rgba(0,0,0,.18);
+ font-size:15px;color:var(--ok);pointer-events:none;transition:opacity .3s}
+#msg.err{color:var(--err)}#msg.gone{opacity:0}#msg:empty{display:none}
+footer{text-align:center;font-size:12px;color:var(--mute);opacity:.7;padding:8px 16px 24px}
+#prog{position:fixed;top:0;left:0;right:0;z-index:50;height:3px;background:var(--acc);transform:scaleX(0);transform-origin:left;pointer-events:none}
+/* Menü: schmal als Schublade, ab 1100 px fest links */
+#menuBtn{width:44px;min-height:44px;height:44px;margin:0;padding:0;border:0;background:transparent;color:var(--fg);font-size:22px;font-weight:400;flex:none}
+#menuBtn:hover{background:var(--hov);filter:none}#menuBtn .x{display:none}
+#nav{position:fixed;top:0;bottom:0;left:0;z-index:34;width:min(78vw,280px);padding:76px 12px 24px;background:var(--card);
+ border-right:1px solid var(--line);overflow-y:auto;overscroll-behavior:contain;transform:translateX(-105%);visibility:hidden;transition:transform .25s,visibility .25s}
+html.navopen #nav{transform:none;visibility:visible}html.navopen #menuBtn .m{display:none}html.navopen #menuBtn .x{display:inline}
+#shade{position:fixed;inset:0;z-index:33;background:rgba(0,0,0,.35);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+html.navopen #shade{opacity:1;visibility:visible}
+#nav label{margin:0 0 12px;font-size:13px}
+#nav select{display:block;width:100%;min-height:44px;margin-top:4px;padding:0 10px;font:inherit;font-size:16px;color:var(--fg);
+ background:var(--card2);border:1px solid var(--line);border-radius:var(--rad)}
+#nav h3{margin:18px 0 6px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+#nav a{display:flex;align-items:center;min-height:44px;padding:6px 10px;border-radius:var(--rad);color:var(--fg);text-decoration:none}
+#nav a:hover{background:var(--hov)}#nav a.cur{background:var(--hov);font-weight:600}
+@media(min-width:1100px){#nav{top:64px;width:280px;padding-top:16px;z-index:20;transform:none;visibility:visible}
+ .navoff #nav{transform:translateX(-105%);visibility:hidden}#shade{display:none}
+ main{margin-left:calc(280px + max(0px,(100vw - 960px) / 2))}footer{margin-left:280px}main,footer{transition:margin-left .25s}
+ .navoff main{margin-left:auto}.navoff footer{margin-left:0}}
+/* Abschnitte auf- und zuklappen */
+h2.coll{position:relative;display:flex;align-items:center;min-height:52px;margin:12px 0 4px;padding-right:44px;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+h2.coll::before{content:'';position:absolute;right:0;top:50%;transform:translateY(-50%);width:32px;height:32px;border:1px solid var(--line);border-radius:var(--rad);background:var(--card)}
+h2.coll:hover::before{background:var(--hov)}
+h2.coll::after{content:'';position:absolute;top:calc(50% - 10px);right:6px;width:20px;height:20px;background:var(--acc);transition:transform .2s;
+ -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E") center/contain no-repeat;
+ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E") center/contain no-repeat}
+h2.coll[aria-expanded=true]::after{transform:rotate(180deg)}
+h2.coll[aria-expanded=false]+*{display:none}
+/* Anzeige: läuft beim Scrollen mit, damit jede Änderung gleich zu sehen ist */
+.pcb{max-width:520px;margin:8px auto 0;padding:9px;background:#0c0c0e;border-radius:12px;box-shadow:inset 0 0 0 1px #2a2a2e,0 2px 10px rgba(0,0,0,.25)}
+#lcd{display:block;width:100%;height:auto;aspect-ratio:320/170;background:#000;border-radius:3px}
+@media(min-height:740px){.pcb{position:sticky;top:72px;z-index:10}}
+.cap{text-align:center}
+.keys{display:flex;gap:10px;max-width:520px;margin:10px auto 0}
+.keys button{flex:1;margin:0;min-height:58px;padding:6px 8px;line-height:1.25;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.keys button b{display:block;font-family:var(--mono);letter-spacing:.08em}.keys button span{display:block;font-size:13px;font-weight:400}
+.keys button.down{background:var(--acc);color:var(--accfg);border-color:transparent}
+.demo{max-width:520px;margin:12px auto 0;padding:10px 12px;border-left:3px solid var(--acc);border-radius:var(--rad);background:var(--card);font-size:14px}
+.demo button{margin-top:10px}
+input[type=time],.card select{width:100%;min-height:44px;padding:8px 12px;font-size:17px;font-weight:400;border:1px solid var(--line);border-bottom-color:var(--mute);border-radius:var(--rad);background:var(--card2);color:var(--fg)}
+input[type=color]{height:44px;padding:4px;border:1px solid var(--line);border-radius:var(--rad);background:var(--card2);cursor:pointer}
+#log{max-height:300px;overflow:auto;margin:14px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:var(--rad);background:var(--card2);font:12.5px/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+button.danger{background:var(--card2);color:var(--err);border-color:var(--err)}
+</style><style>
+/* Nur für die Demo: Das Display sitzt im gezeichneten T-Display-S3. Hintergrund ist das Board, darüber liegt das Bild auf der sichtbaren Fläche. */
+.pcb{position:relative;width:100%;max-width:720px;aspect-ratio:1584/668;padding:0;border:0;border-radius:0;box-shadow:none;overflow:visible;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 1584 668' width='1584' height='668'%3E%3Cdefs%3E%3ClinearGradient id='platine' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%232a2c30'/%3E%3Cstop offset='.06' stop-color='%2317181b'/%3E%3Cstop offset='1' stop-color='%230d0e10'/%3E%3C/linearGradient%3E%3ClinearGradient id='klar' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.5'/%3E%3Cstop offset='.25' stop-color='%23fff' stop-opacity='.16'/%3E%3Cstop offset='.8' stop-color='%23fff' stop-opacity='.2'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='.55'/%3E%3C/linearGradient%3E%3ClinearGradient id='glas' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2314171f'/%3E%3Cstop offset='.5' stop-color='%230a0c11'/%3E%3Cstop offset='1' stop-color='%230d1017'/%3E%3C/linearGradient%3E%3ClinearGradient id='blau' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%231d4f78'/%3E%3Cstop offset='.5' stop-color='%233a86b4'/%3E%3Cstop offset='1' stop-color='%2327658f'/%3E%3C/linearGradient%3E%3ClinearGradient id='folie' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%235d4526'/%3E%3Cstop offset='.5' stop-color='%238d6a3c'/%3E%3Cstop offset='1' stop-color='%234c3820'/%3E%3C/linearGradient%3E%3ClinearGradient id='metall' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%239a9ea3'/%3E%3Cstop offset='.12' stop-color='%23e3e5e7'/%3E%3Cstop offset='.5' stop-color='%23f4f5f6'/%3E%3Cstop offset='.88' stop-color='%23cfd2d5'/%3E%3Cstop offset='1' stop-color='%23868a8f'/%3E%3C/linearGradient%3E%3CradialGradient id='kappe' cx='.45' cy='.4' r='.75'%3E%3Cstop offset='0' stop-color='%23f7f6ef'/%3E%3Cstop offset='1' stop-color='%23d3d2c7'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect x='8' y='16' width='1530' height='644' rx='30' fill='%23000' opacity='.13'/%3E%3Crect x='1246' y='640' width='44' height='20' rx='4' fill='%234a4d52'/%3E%3Crect x='0' y='4' width='1530' height='644' rx='30' fill='url(%23platine)'/%3E%3Cpath d='M30 4H104V648H30Q0 648 0 618V34Q0 4 30 4Z' fill='url(%23klar)' stroke='%23c9ced3' stroke-width='3'/%3E%3Crect x='13' y='131' width='86' height='370' fill='%23c5cbd0'/%3E%3Cg transform='translate(80 452) rotate(-90) scale(0.0720 -0.0720)' fill='%234b4f54'%3E%3Cpath transform='translate(0)' d='M89 0V710H159V62H569V0Z'/%3E%3Cpath transform='translate(625)' d='M89 0V710H159V0Z'/%3E%3Cpath transform='translate(915)' d='M89 0V710H159V62H569V0Z'/%3E%3Cpath transform='translate(1540)' d='M93 710 325 328 559 710H635L360 264V0H290V266L16 710Z'/%3E%3Cpath transform='translate(2233)' d='M374 -5Q303 -5 242 26Q181 56 136 108Q91 160 66 224Q42 288 42 356Q42 428 66 492Q91 557 135 607Q179 657 239 686Q299 715 370 715Q475 715 541 672Q607 629 641 560L587 524Q553 590 496 621Q439 652 369 652Q310 652 262 627Q215 602 181 560Q147 518 130 465Q112 412 112 355Q112 295 132 242Q152 188 189 146Q226 105 274 82Q323 58 379 58Q444 58 502 90Q560 123 613 191V117Q512 -5 374 -5ZM602 295H444V349H661V0H602Z'/%3E%3Cpath transform='translate(2991)' d='M375 -5Q300 -5 239 25Q178 55 134 106Q90 158 66 222Q42 287 42 355Q42 426 67 490Q92 555 138 606Q183 656 244 686Q305 715 376 715Q451 715 512 684Q573 653 616 601Q660 549 684 485Q708 421 708 354Q708 283 683 218Q658 154 613 104Q568 53 507 24Q446 -5 375 -5ZM112 355Q112 297 131 244Q150 190 185 148Q220 107 268 82Q317 58 375 58Q436 58 484 84Q533 109 568 152Q602 194 620 247Q638 300 638 355Q638 413 619 466Q600 519 564 561Q529 603 481 627Q433 651 375 651Q315 651 266 626Q218 601 184 558Q149 516 130 463Q112 410 112 355Z'/%3E%3C/g%3E%3Cg stroke='%23dfe3e6' stroke-width='3'%3E%3Ccircle cx='66' cy='68' r='29' fill='%23a9afb4'/%3E%3Ccircle cx='66' cy='584' r='29' fill='%23a9afb4'/%3E%3C/g%3E%3Cg fill='%23e9ecee' opacity='.8'%3E%3Ccircle cx='60' cy='61' r='13'/%3E%3Ccircle cx='60' cy='577' r='13'/%3E%3C/g%3E%3Crect x='1364' y='4' width='54' height='644' fill='url(%23klar)' stroke='%23c9ced3' stroke-width='2.500'/%3E%3Crect x='1320' y='106' width='56' height='452' rx='3' fill='url(%23folie)'/%3E%3Crect x='105' y='0' width='1262' height='652' rx='5' fill='url(%23glas)' stroke='%2333363d' stroke-width='3'/%3E%3Crect x='1330' y='106' width='40' height='452' fill='url(%23folie)'/%3E%3Cpath d='M1274 14H1346L1356 60V592L1346 638H1274Z' fill='url(%23blau)'/%3E%3Crect x='1294' y='131' width='17' height='394' rx='2' fill='%234f7290' stroke='%231f4a69' stroke-width='2'/%3E%3Cg%3E%3Cg fill='%238b9095'%3E%3Crect x='1428' y='50' width='100' height='12' rx='3'/%3E%3Crect x='1428' y='130' width='100' height='12' rx='3'/%3E%3C/g%3E%3Crect x='1436' y='42' width='84' height='108' rx='8' fill='url(%23metall)' stroke='%2363676c' stroke-width='2'/%3E%3Cellipse cx='1478' cy='96' rx='29' ry='40' fill='%238f9290'/%3E%3Cellipse cx='1478' cy='96' rx='26' ry='37' fill='url(%23kappe)'/%3E%3C/g%3E%3Cg%3E%3Cg fill='%238b9095'%3E%3Crect x='1428' y='510' width='100' height='12' rx='3'/%3E%3Crect x='1428' y='590' width='100' height='12' rx='3'/%3E%3C/g%3E%3Crect x='1436' y='502' width='84' height='108' rx='8' fill='url(%23metall)' stroke='%2363676c' stroke-width='2'/%3E%3Cellipse cx='1478' cy='556' rx='29' ry='40' fill='%238f9290'/%3E%3Cellipse cx='1478' cy='556' rx='26' ry='37' fill='url(%23kappe)'/%3E%3C/g%3E%3Cg fill='%23b6babe' stroke='%23777b80' stroke-width='2'%3E%3Crect x='1428' y='205' width='24' height='16' rx='3'/%3E%3Crect x='1428' y='431' width='24' height='16' rx='3'/%3E%3C/g%3E%3Crect x='1392' y='216' width='181' height='220' rx='9' fill='url(%23metall)' stroke='%236b6f74' stroke-width='3'/%3E%3Cpath d='M1562 219V433' stroke='%239b9fa4' stroke-width='3'/%3E%3Cg fill='%23c3c6c9' stroke='%2385898e' stroke-width='2'%3E%3Crect x='1438' y='272' width='16' height='20' rx='4'/%3E%3Crect x='1438' y='360' width='16' height='20' rx='4'/%3E%3C/g%3E%3Cpath d='M1552 263H1512q-10 0-10 10v18q0 10 10 10H1552' fill='none' stroke='%233a3d41' stroke-width='7'/%3E%3Cpath d='M1552 351H1512q-10 0-10 10v18q0 10 10 10H1552' fill='none' stroke='%233a3d41' stroke-width='7'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+.pcb #lcd{position:absolute;left:10.92%;top:7.63%;width:66.22%;height:83.38%;max-width:none;border-radius:0}
+@media(min-height:740px){.pcb{position:sticky}}
+</style></head><body>
+<div id="prog"></div>
+<h1><button type="button" id="menuBtn" aria-controls="nav" aria-expanded="false" aria-label="Menü / Menu"><span class="m">☰</span><span class="x">✕</span></button><span data-i="title">Oszi-Uhr</span><span class="tag" id="mode"></span></h1>
+<nav id="nav" aria-hidden="true" aria-label="Menü / Menu">
+<label>Sprache / Language<select id="langSel"><option value="de">Deutsch</option><option value="en">English</option></select></label>
+<label><span data-i="appear">Darstellung</span><select id="themeSel"><option value="auto">Automatisch</option><option value="light">Hell</option><option value="dark">Dunkel</option></select></label>
+<h3 data-i="secs">Abschnitte</h3>
+<a href="#s_view" data-i="s_view">Ansicht</a><a href="#s_show" data-i="s_show">Anzeige</a><a href="#s_time" data-i="s_time">Uhrzeit</a><a href="#s_wifi" data-i="s_wifi">WLAN</a><a href="#s_status" data-i="s_status">Status</a><a href="#s_logt" data-i="s_logt">Protokoll</a><a href="#s_reset" data-i="s_reset">Zurücksetzen</a>
+<h3 data-i="help">Hilfe</h3>
+<a id="proj" href="https://h0lzh0lz.github.io/esp32-oszi-clock/" target="_blank" rel="noopener" data-i="proj">Projektseite ↗</a>
+</nav>
+<div id="shade"></div>
+<main>
+<div class="pcb"><canvas id="lcd" width="320" height="170" role="img" aria-label="Display"></canvas></div>
+<div class="keys"><button type="button" class="sec" id="kBoot"><b>BOOT</b><span data-i="kboot">kurz: Farbe · lang: drehen</span></button><button type="button" class="sec" id="kKey"><b>KEY</b><span data-i="kkey">kurz: Ansicht · lang: Zifferblatt</span></button></div>
+<small class="cap" data-i="cap">Live-Bild vom Display. Die Tasten wirken wie die am Board.</small>
+<div class="demo"><span data-i="demo"><b>Demo:</b> Das ist die Seite, die dein Board ausliefert. Die Uhr läuft mit dem Code der Firmware, alles andere ist simuliert.</span></div>
+<h2 id="s_view" data-i="s_view">Ansicht</h2>
+<section class="card">
+<span class="lbl" data-i="lay">Aufteilung</span>
+<div class="seg" id="lay"><input type="radio" name="lay" id="lay0" value="0"><label for="lay0" data-i="lay0">Quer</label><input type="radio" name="lay" id="lay1" value="1"><label for="lay1" data-i="lay1">Mit Kalender</label><input type="radio" name="lay" id="lay2" value="2"><label for="lay2" data-i="lay2">Hochkant</label></div>
+<label for="dial" data-i="dial">Zifferblatt</label>
+<select id="dial"></select>
+<span class="lbl" data-i="tint">Farbe</span>
+<div class="seg" id="tint"><input type="radio" name="tint" id="tint0" value="0"><label for="tint0" data-i="tint0">Grün</label><input type="radio" name="tint" id="tint1" value="1"><label for="tint1" data-i="tint1">Smaragd</label><input type="radio" name="tint" id="tint2" value="2"><label for="tint2">Mint</label><input type="radio" name="tint" id="tint3" value="3"><label for="tint3" data-i="tint3">Grau</label><input type="radio" name="tint" id="tint4" value="4"><label for="tint4">Neon</label></div>
+</section>
+
+<h2 id="s_show" data-i="s_show">Anzeige</h2>
+<section class="card">
+<label for="bright" data-i="bright">Helligkeit</label>
+<div class="rng"><input type="range" id="bright"><span class="val" id="v_bright"></span></div>
+<div class="chk"><input type="checkbox" id="flip"><label for="flip" data-i="rot">Anzeige um 180° drehen</label></div>
+<span class="lbl" data-i="lang">Sprache auf dem Display</span>
+<div class="seg" id="lang"><input type="radio" name="lang" id="lang0" value="0"><label for="lang0">Deutsch</label><input type="radio" name="lang" id="lang1" value="1"><label for="lang1">English</label></div>
+</section>
+
+<h2 id="s_time" data-i="s_time">Uhrzeit</h2>
+<section class="card">
+<small data-i="h_time">Mit Internet stellt sich die Uhr von selbst, auch auf Sommerzeit. Die Zeitzone steht in config.h, ab Werk Mitteleuropa.</small>
+<button type="button" class="sec" id="phoneBtn" data-i="phone">Uhrzeit von diesem Gerät übernehmen</button>
+<small data-i="h_phone">Für den Betrieb ohne Internet. Ohne Strom vergisst das Board die Uhrzeit.</small>
+</section>
+
+<h2 id="s_wifi" data-i="s_wifi">WLAN</h2>
+<section class="card">
+<small id="h_wifi"></small>
+<label data-i="nets">Gespeicherte Netze</label>
+<ul class="list" id="nets"></ul>
+<button type="button" class="sec" id="scanBtn"></button>
+<ul class="list" id="scanList"></ul>
+<form id="f_net" autocomplete="off">
+<label for="ssid" data-i="ssid">Netzwerkname (SSID)</label>
+<input type="text" id="ssid" maxlength="32" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+<label for="npw" data-i="npw">Passwort</label>
+<input id="npw" type="password" maxlength="63" autocapitalize="none" autocorrect="off" spellcheck="false">
+<small data-i="h_npw">Für offene Netze leer lassen. Bis zu 8 Netze, das Board nimmt das stärkste.</small>
+<button type="submit" data-i="netsave">Netz speichern und verbinden</button>
+</form>
+<form id="f_ap" autocomplete="off">
+<label for="appw"><span data-i="appw">Passwort des Setup-WLANs</span> – <b id="apst"></b></label>
+<div class="inl"><input type="password" id="appw" autocomplete="new-password" maxlength="63"><button type="submit" class="sec" data-i="save">Speichern</button></div>
+<small data-i="h_appw">8–63 Zeichen, leer speichern = offen. Gilt ab dem nächsten Öffnen. Vergessen? Beide Tasten 5 s halten, das löscht alle Netze und das Passwort.</small>
+</form>
+<form id="f_host" autocomplete="off">
+<label for="host" data-i="host">Name im Netz</label>
+<div class="inl"><input type="text" id="host" maxlength="32" autocapitalize="none" autocorrect="off" spellcheck="false" required><button type="submit" class="sec" data-i="save">Speichern</button></div>
+<small data-i="h_host">Buchstaben, Ziffern und Bindestrich. Mehrere Boards im selben Netz nummerieren sich selbst: Das erste heißt …-1.local, das nächste -2. Auf den Namen ohne Nummer hört das erste.</small>
+</form>
+</section>
+
+<h2 id="s_status" data-i="s_status">Status</h2>
+<section class="card" id="status"><div class="srow"><div class="k" data-i="loading">Wird geladen …</div></div></section>
+
+<h2 id="s_logt" data-i="s_logt">Protokoll</h2>
+<section class="card"><pre id="log" tabindex="0"></pre></section>
+
+<h2 id="s_reset" data-i="s_reset">Zurücksetzen</h2>
+<section class="card">
+<button type="button" class="sec" id="defBtn" data-i="defs">Einstellungen auf Standard</button>
+<small data-i="h_defs">WLAN und Name im Netz bleiben.</small>
+<button type="button" class="sec" id="rstBtn" data-i="rst">Neu starten</button>
+<button type="button" class="danger" id="facBtn" data-i="fac">Alles löschen, auch das WLAN</button>
+</section>
+<div id="msg"></div>
+</main>
+<footer>© Christian Holz</footer>
+<script>// Demo der Einstellungsseite: statt der Uhr antwortet der Browser, das Bild zeichnet der Code der Firmware (s3.wasm)
+window.DEMO = true;
+(function () {
+  var real = window.fetch, t0 = Date.now(), ex = null, nets = ['FRITZ!Box Demo'], appass = 0, host = 'scope-clock-s3', scanAt = 0, log = [];
+  var DEF = { lay: [0, 0, 2, 0], dial: [0, 0, 4, 0], tint: [0, 0, 4, 0], flip: [0, 0, 1, 0], bright: [70, 5, 100, 70], lang: [0, 0, 1, 0] }, p = JSON.parse(JSON.stringify(DEF));
+  var found = [['FRITZ!Box Demo', -52, 0], ['Werkstatt', -67, 0], ['Gast', -74, 1]];
+  if (/[?&]lang=en/.test(location.search)) { p.lang[0] = 1; }
+  function note(t) { log.push('+' + Math.round((Date.now() - t0) / 1000) + ' s  ' + t); }
+  note('Oszi-Uhr (Demo) gestartet'); note('Verbunden: http://scope-clock-s3-1.local oder http://192.168.178.42');
+  function draw() {
+    if (!ex || !window.paint) { return; }
+    var d = new Date(), up = p.lay[0] === 2, w = up ? 170 : 320, h = up ? 320 : 170;
+    ex.set(p.lay[0], p.dial[0], p.tint[0], p.lang[0]);
+    var at = ex.render(d.getFullYear(), d.getMonth() + 1, d.getDate(), d.getHours(), d.getMinutes(), d.getSeconds());
+    window.paint(new ImageData(new Uint8ClampedArray(ex.memory.buffer, at, w * h * 4).slice(), w, h), up, p.flip[0]);
+    document.getElementById('lcd').style.filter = 'brightness(' + (0.4 + 0.6 * p.bright[0] / 70) + ')';
+  }
+  real('s3.wasm').then(function (r) { return r.arrayBuffer(); }).then(function (b) { return WebAssembly.instantiate(b, {}); }).then(function (w) {
+    ex = w.instance.exports; if (ex._initialize) { ex._initialize(); }
+    var last = -1;
+    setInterval(function () { var s = new Date().getSeconds(); if (s !== last && !document.hidden) { last = s; draw(); } }, 50);
+  });
+  function config() { return { p: p, host: host }; }
+  function answer(path, d) {
+    if (path === '/api/config' || path === '/api/time') {
+      Object.keys(p).forEach(function (k) { if (d.has(k)) { p[k][0] = Math.min(p[k][2], Math.max(p[k][1], +d.get(k))); } });
+      draw(); return config();
+    }
+    if (path === '/api/press') {
+      var key = d.get('key') === 'key', long = d.get('long') === '1', k = key ? (long ? 'dial' : 'lay') : (long ? 'flip' : 'tint');
+      p[k][0] = (p[k][0] + 1) % (p[k][2] + 1); draw(); return config();
+    }
+    if (path === '/api/defaults') { Object.keys(p).forEach(function (k) { if (k !== 'lang') { p[k][0] = DEF[k][3]; } }); note('Einstellungen auf Standard'); draw(); return config(); }
+    if (path === '/api/status') {
+      var on = nets.length > 0;
+      return { base: host, host: host + '-1', boards: [], online: +on, ssid: nets[0] || '', ip: on ? '192.168.178.42' : '', rssi: on ? -52 : 0, ap: +!on, appass: appass,
+               src: 2, heap: 196, up: Math.round((Date.now() - t0) / 1000) + 5400, v: 'Demo', time: new Date().toTimeString().slice(0, 5), nets: nets };
+    }
+    if (path === '/api/log') { return log.join('\n') + '\n'; }
+    if (path === '/api/restart' || path === '/api/reset') { setTimeout(function () { location.reload(); }, 1200); return { r: 'ok' }; }
+    if (path === '/api/scan') { scanAt = Date.now(); return { running: 1 }; }
+    if (path === '/api/scan?poll') { return Date.now() - scanAt < 1500 ? { running: 1 } : { running: 0, networks: found.map(function (f) { return { ssid: f[0], rssi: f[1], open: f[2] }; }) }; }
+    if (path === '/api/wifi') { var s = d.get('ssid'); if (nets.indexOf(s) < 0) { if (nets.length >= 8) { return { r: 'full' }; } nets.push(s); } note('Netz gespeichert: ' + s); return { r: 'ok' }; }
+    if (path === '/api/wifi/delete') { nets = nets.filter(function (n) { return n !== d.get('ssid'); }); return { r: 'ok' }; }
+    if (path === '/api/host') { if (!/^[a-z0-9]([a-z0-9-]{0,30}[a-z0-9])?$/i.test(d.get('name'))) { return { r: 'badname' }; } host = d.get('name').toLowerCase(); return { r: 'ok' }; }
+    if (path === '/api/appass') { appass = d.get('pw') ? 1 : 0; return { r: 'ok' }; }
+    return { r: 'notfound' };
+  }
+  window.fetch = function (url, opt) {
+    if (String(url).indexOf('/api/') !== 0) { return real.apply(this, arguments); }
+    var a = answer(url, (opt && opt.body) || new URLSearchParams());
+    return Promise.resolve(new Response(typeof a === 'string' ? a : JSON.stringify(a), { headers: { 'Content-Type': 'application/json' } }));
+  };
+})();
+</script>
 <script>
-// Display-Uhr für das T-Display-S3, gezeichnet vom Code der Firmware (tools/s3_emu.cpp)
-const cv=document.getElementById('lcd'),cx=cv.getContext('2d'),en=/[?&]lang=en/.test(location.search),src=document.createElement('canvas');let ex,flip=false,shown='';
-document.documentElement.lang=en?'en':'de';
-function draw(){
- const d=new Date(),p=ex.render(d.getFullYear(),d.getMonth()+1,d.getDate(),d.getHours(),d.getMinutes(),d.getSeconds()),up=ex.layout()===2,w=up?170:320,h=up?320:170;
- src.width=w;src.height=h;src.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(ex.memory.buffer,p,w*h*4).slice(),w,h),0,0);
- cx.save();if(flip){cx.translate(320,170);cx.rotate(Math.PI)}
- if(up){cx.translate(0,170);cx.rotate(-Math.PI/2)}   // hoch: unten liegt an der USB-Buchse, hier rechts
- cx.drawImage(src,0,0);cx.restore()}
-function key(id,k){let t=0,done=false;const b=document.getElementById(id),go=l=>{if(!k&&l)flip=!flip;else ex.press(k,l);draw()};
- b.onpointerdown=()=>{done=false;t=setTimeout(()=>{done=true;go(1)},800)};b.onpointerup=b.onpointerleave=()=>clearTimeout(t);b.onclick=()=>{if(!done)go(0);done=false}}
-fetch('s3.wasm').then(r=>r.arrayBuffer()).then(b=>WebAssembly.instantiate(b,{})).then(w=>{ex=w.instance.exports;if(ex._initialize)ex._initialize();ex.setup(en?1:0);key('boot',0);key('key',1);draw();setInterval(()=>{const s=String(new Date().getSeconds());if(s!==shown){shown=s;draw()}},50)});
+// Texte: Deutsch steht im HTML, Englisch kommt aus EN (Schlüssel = data-i).
+const EN={title:'Oscilloscope Clock',appear:'Appearance',secs:'Sections',help:'Help',proj:'Project page ↗',
+s_view:'View',s_show:'Display',s_time:'Time',s_wifi:'Wi-Fi',s_status:'Status',s_logt:'Log',s_reset:'Reset',
+kboot:'short: colour · long: rotate',kkey:'short: view · long: dial',cap:'Live picture of the display. The buttons work like those on the board.',
+lay:'Layout',lay0:'Landscape',lay1:'With calendar',lay2:'Portrait',dial:'Dial',tint:'Colour',tint0:'Green',tint1:'Emerald',tint3:'Grey',
+bright:'Brightness',rot:'Turn the display by 180°',lang:'Language on the display',
+h_time:'With internet the clock sets itself, including daylight saving time. The time zone is in config.h, Central Europe by default.',phone:'Take the time from this device',h_phone:'For use without internet. Without power the board forgets the time.',
+nets:'Saved networks',ssid:'Network name (SSID)',npw:'Password',h_npw:'Leave empty for open networks. Up to 8 networks, the board picks the strongest.',netsave:'Save network and connect',
+appw:'Password of the setup Wi-Fi',save:'Save',h_appw:'8–63 characters, save empty = open. Applies the next time it opens. Forgotten? Hold both buttons for 5 s, that erases all networks and the password.',
+host:'Name in the network',h_host:'Letters, digits and hyphens. Several boards on the same network number themselves: the first is called …-1.local, the next -2. The first one also answers to the name without a number.',loading:'Loading …',
+defs:'Settings to defaults',h_defs:'Wi-Fi and network name stay.',rst:'Restart',fac:'Delete everything, including Wi-Fi',
+demo:'<b>Demo:</b> this is the page your board serves. The clock runs with the code of the firmware, everything else is simulated.'};
+const $=id=>document.getElementById(id),doc=document.documentElement;
+let lang='de',cfg=null,st=null;
+const T=(de,en)=>lang==='en'?en:de;
+const langSel=$('langSel'),themeSel=$('themeSel'),nav=$('nav'),menuBtn=$('menuBtn');
+// ---- Menü ----
+const wide=matchMedia('(min-width:1100px)'),isWide=()=>wide.matches;
+function navState(){const o=isWide()?!doc.classList.contains('navoff'):doc.classList.contains('navopen');menuBtn.setAttribute('aria-expanded',o);nav.setAttribute('aria-hidden',!o)}
+function closeNav(back){doc.classList.remove('navopen');navState();if(back)menuBtn.focus()}
+menuBtn.addEventListener('click',()=>{if(isWide()){const off=doc.classList.toggle('navoff');try{localStorage.setItem('scopes3.navoff',off?'1':'0')}catch(e){}navState()}
+ else if(doc.classList.contains('navopen'))closeNav(false);else{doc.classList.add('navopen');navState();setTimeout(()=>langSel.focus(),50)}});
+$('shade').addEventListener('click',()=>closeNav(true));
+addEventListener('keydown',e=>{if(e.key==='Escape'&&doc.classList.contains('navopen'))closeNav(true)});
+wide.addEventListener('change',()=>{doc.classList.remove('navopen');navState()});
+// ---- Abschnitte auf-/zuklappen ----
+const hs=[...document.querySelectorAll('main h2')];
+function tog(h,o){h.setAttribute('aria-expanded',o===undefined?h.getAttribute('aria-expanded')!=='true':o);}
+hs.forEach(h=>{if(h.dataset.i){const t=document.createElement('span');t.dataset.i=h.dataset.i;t.innerHTML=h.innerHTML;h.textContent='';h.appendChild(t);h.removeAttribute('data-i')}
+ h.classList.add('coll');h.tabIndex=0;h.setAttribute('role','button');h.setAttribute('aria-expanded','true');
+ h.addEventListener('click',()=>tog(h));h.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tog(h)}})});
+let hold=null;
+nav.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;e.preventDefault();const t=$(a.getAttribute('href').slice(1));
+ tog(t,true);t.scrollIntoView({behavior:'smooth',block:'start'});if(!isWide())closeNav(false);hold=a;mark(a);setTimeout(()=>{hold=null;spy()},800)});
+function mark(a){nav.querySelectorAll('a[href^="#"]').forEach(x=>x.classList.toggle('cur',x===a))}
+function spy(){const se=document.scrollingElement,m=se.scrollHeight-se.clientHeight;$('prog').style.transform='scaleX('+(m>0?Math.min(1,se.scrollTop/m):0)+')';
+ if(hold)return;const as=[...nav.querySelectorAll('a[href^="#"]')];let cur=as[0];as.forEach(a=>{if($(a.getAttribute('href').slice(1)).getBoundingClientRect().top<=topGap()+60)cur=a});
+ if(se.scrollTop>=m-2)cur=as[as.length-1];mark(cur)}
+addEventListener('scroll',spy,{passive:true});addEventListener('resize',spy);navState();
+// ---- Meldung unten ----
+let msgT=null;
+function note(ok,t){const m=$('msg');m.classList.toggle('err',!ok);m.textContent=t;m.classList.remove('gone');clearTimeout(msgT);
+ msgT=setTimeout(()=>{m.classList.add('gone');msgT=setTimeout(()=>{m.textContent=''},300)},ok?2000:5000)}
+// Sprungziele nicht hinter der mitlaufenden Anzeige verstecken
+function topGap(){const p=document.querySelector('.pcb');return getComputedStyle(p).position==='sticky'?72+p.offsetHeight+4:72}
+function setGap(){doc.style.setProperty('--top',topGap()+'px')}
+addEventListener('resize',setGap);setGap();
+// ---- Sprache ----
+const forced=(/[?&]lang=(de|en)(&|$)/.exec(location.search)||[])[1];
+try{const l=forced||localStorage.getItem('scopes3.lang');if(l==='de'||l==='en')lang=l;else if(!/^de/i.test(navigator.language||'de'))lang='en'}catch(e){}
+const DIALS=[['1 bis 12','1 to 12'],['12, 3, 6, 9','12, 3, 6, 9'],['Römisch','Roman'],['Römisch XII, III, VI, IX','Roman XII, III, VI, IX'],['Bahnhof','Station']];
+function dials(){const v=$('dial').value;$('dial').replaceChildren(...DIALS.map((d,i)=>new Option(T(...d),i)));if(v)$('dial').value=v}
+function setLang(l,keep){lang=l==='en'?'en':'de';doc.lang=lang;if(!keep)try{localStorage.setItem('scopes3.lang',lang)}catch(e){}
+ document.querySelectorAll('[data-i]').forEach(e=>{if(e._de===undefined)e._de=e.innerHTML;e.innerHTML=lang==='en'&&EN[e.dataset.i]!==undefined?EN[e.dataset.i]:e._de});
+ document.title=T('Oszi-Uhr','Oscilloscope Clock');
+ $('proj').href='https://h0lzh0lz.github.io/esp32-oszi-clock/'+(lang==='en'?'?lang=en':'');
+ langSel.value=lang;const o=themeSel.options;o[0].text=T('Automatisch','Automatic');o[1].text=T('Hell','Light');o[2].text=T('Dunkel','Dark');
+ dials();
+ if(window.demoText)demoText();if(cfg)show(cfg);if(st)status(st);scanText()}
+langSel.addEventListener('change',()=>{setLang(langSel.value);send({lang:lang==='en'?1:0},true)});
+function thmSel(){let t='auto';try{t=localStorage.getItem('scopes3.theme')||'auto'}catch(e){}themeSel.value=t==='light'||t==='dark'?t:'auto'}
+themeSel.addEventListener('change',()=>{thm(themeSel.value);try{localStorage.setItem('scopes3.theme',themeSel.value)}catch(e){}});
+thmSel();
+addEventListener('storage',e=>{if(e.key==='scopes3.theme'){thm(e.newValue);thmSel()}});
+// ---- Live-Bild: Helligkeit je Pixel (lauflängenkodiert), die Farbe rechnet die Seite wie render.h ----
+const TINTS=[[0xb6ffc4,0x3dff6a],[0x9dffe0,0x1fe3a8],[0xe4fff0,0x8affc0],[0xf2f2f2,0xffffff],[0x7dff3a,0x39ff14]],buf=document.createElement('canvas');
+function lut(k){const [tr,ha]=TINTS[k]||TINTS[0],L=new Uint8Array(1024);
+ for(let i=0;i<256;i++)for(let c=0;c<3;c++){const sh=16-8*c,bg=0x050805>>sh&255,mid=bg+((ha>>sh&255)-bg)*.5;L[i*4+c]=i<=96?bg+(mid-bg)*i/96:mid+((tr>>sh&255)-mid)*(i-96)/159;L[i*4+3]=255}return L}
+// Hochkant liegt das Bild auf der Seite, unten ist die USB-Buchse (auf dem gezeichneten Board rechts)
+window.paint=(img,up,flip)=>{const x=$('lcd').getContext('2d');buf.width=img.width;buf.height=img.height;buf.getContext('2d').putImageData(img,0,0);
+ x.save();if(flip){x.translate(320,170);x.rotate(Math.PI)}if(up){x.translate(0,170);x.rotate(-Math.PI/2)}x.drawImage(buf,0,0);x.restore()};
+let seen=true,frameNo=0;
+if(window.IntersectionObserver)new IntersectionObserver(e=>{seen=e[e.length-1].isIntersecting}).observe($('lcd'));
+async function live(){
+ if(seen&&!document.hidden)try{const r=await fetch('/api/screen?since='+frameNo);
+  if(r.status===200){const b=new Uint8Array(await r.arrayBuffer());frameNo=r.headers.get('X-Frame')||0;
+   const up=b[0]&1,m=new ImageData(up?170:320,up?320:170),d=new Uint32Array(m.data.buffer),L=new Uint32Array(lut(b[1]).buffer);
+   for(let i=2,j=0;i+1<b.length;i+=2){d.fill(L[b[i+1]],j,j+b[i]);j+=b[i]}
+   paint(m,up,b[0]&2)}}catch(e){await new Promise(f=>setTimeout(f,2000))}
+ setTimeout(live,300)}
+if(!window.DEMO)live();
+// ---- Tasten: kurz beim Loslassen, lang nach 0,7 s wie am Board ----
+[['kBoot','boot'],['kKey','key']].forEach(([id,key])=>{const b=$(id);let t=null;
+ const go=l=>{t=null;b.classList.remove('down');call('/api/press',{key,long:l?1:0})};
+ const down=()=>{if(t)return;b.classList.add('down');t=setTimeout(()=>go(true),700)},up=()=>{if(!t)return;clearTimeout(t);go(false)};
+ b.addEventListener('pointerdown',e=>{if(e.button===0)down()});b.addEventListener('pointerup',up);
+ ['pointercancel','pointerleave','blur'].forEach(n=>b.addEventListener(n,()=>{clearTimeout(t);t=null;b.classList.remove('down')}));
+ b.addEventListener('contextmenu',e=>e.preventDefault());
+ b.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!e.repeat){e.preventDefault();down()}});
+ b.addEventListener('keyup',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();up()}})});
+// ---- Einstellungen ----
+const RANGES=['bright'],CHECKS=['flip'],SEGS=['lay','tint','lang'];
+function label(k){$('v_'+k).textContent=$(k).value+' %'}
+function show(c){cfg=c;const act=document.activeElement;
+ RANGES.forEach(k=>{const e=$(k),[v,min,max]=c.p[k];e.min=min;e.max=max;if(act!==e||!busy)e.value=v;label(k)});
+ CHECKS.forEach(k=>$(k).checked=!!c.p[k][0]);SEGS.forEach(k=>$(k+c.p[k][0]).checked=true);
+ $('dial').value=c.p.dial[0];if(act!==$('host'))$('host').value=c.host;
+ $('h_wifi').textContent=T('Im Heimnetz erreichst du diese Seite unter http://'+c.host+'.local. Das WLAN braucht die Uhr nur, um sich zu stellen.','In your home network this page is at http://'+c.host+'.local. The clock only needs Wi-Fi to set itself.')}
+// Beim Schieben höchstens eine Anfrage gleichzeitig, der letzte Wert gewinnt
+let busy=false,queue=null;
+const lost=()=>note(false,T('Keine Antwort vom Gerät','No answer from the device'));
+async function send(d,quiet){
+ if(busy){queue=Object.assign(queue||{},d);return}
+ busy=true;let c=null;
+ try{const r=await fetch('/api/config',{method:'POST',body:new URLSearchParams(d)});if(r.ok)c=await r.json()}catch(e){}
+ busy=false;
+ if(queue){const q=queue;queue=null;return send(q,quiet)}
+ if(!c)return lost();
+ show(c);
+ if(!quiet)note(true,T('Gespeichert ✓','Saved ✓'))}
+RANGES.forEach(k=>{const e=$(k);e.addEventListener('input',()=>{label(k);send({[k]:e.value},true)});e.addEventListener('change',()=>send({[k]:e.value}))});
+CHECKS.forEach(k=>$(k).addEventListener('change',()=>send({[k]:$(k).checked?1:0})));
+SEGS.forEach(k=>$(k).querySelectorAll('input').forEach(r=>r.addEventListener('change',()=>send({[k]:r.value}))));
+$('dial').addEventListener('change',()=>send({dial:$('dial').value}));
+async function call(u,d,ok){try{const r=await fetch(u,{method:'POST',body:new URLSearchParams(d)});if(!r.ok)throw 0;const c=await r.json();if(c.p)show(c);if(ok)note(true,ok)}catch(e){lost()}}
+$('phoneBtn').addEventListener('click',()=>call('/api/time',{t:Date.now(),force:1},T('Uhrzeit übernommen ✓','Time taken ✓')));
+$('defBtn').addEventListener('click',()=>{if(confirm(T('Alle Einstellungen auf Standard zurücksetzen? Das WLAN bleibt gespeichert.','Reset all settings to defaults? The Wi-Fi stays saved.')))call('/api/defaults',{},T('Zurückgesetzt ✓','Reset ✓'))});
+$('rstBtn').addEventListener('click',()=>call('/api/restart',{},T('Startet neu …','Restarting …')));
+$('facBtn').addEventListener('click',()=>{if(confirm(T('Wirklich alles löschen? Danach ist die Uhr nur noch über ihr Setup-WLAN erreichbar.','Really delete everything? The clock can then only be reached through its setup Wi-Fi.')))call('/api/reset',{},T('Gelöscht, startet neu …','Deleted, restarting …'))});
+// ---- WLAN ----
+const MSG={ok:['Gespeichert ✓','Saved ✓'],badname:['Nur Buchstaben, Ziffern und Bindestrich','Letters, digits and hyphens only'],invalid:['Name 1–32 Zeichen, Passwort leer oder 8–63 Zeichen','Name 1–32 characters, password empty or 8–63 characters'],
+ full:['Liste voll (8 Netze), bitte erst eins löschen','List full (8 networks), please delete one first'],notfound:['Nicht gefunden','Not found']};
+async function post(u,d){let r=null;try{r=(await (await fetch(u,{method:'POST',body:new URLSearchParams(d)})).json()).r}catch(e){}
+ if(!r)note(false,T('Keine Antwort vom Gerät','No answer from the device'));else note(r==='ok',T(...MSG[r]));if(r==='ok')loadStatus();return r==='ok'}
+function li(t,cls){const e=document.createElement('li');if(cls)e.className=cls;const a=document.createElement('span');a.textContent=t;e.append(a);return e}
+function nets(s){const u=$('nets');u.replaceChildren();if(!s.nets.length)u.append(li(T('Noch keins gespeichert','None saved yet'),'msg'));
+ s.nets.forEach(n=>{const cur=s.online&&n===s.ssid,e=li(n+(cur?' · '+T('verbunden','connected'):''),cur?'cur':''),b=document.createElement('button');b.type='button';b.className='sec';b.textContent=T('Löschen','Delete');
+  b.addEventListener('click',()=>{if(confirm(T('„'+n+'“ löschen?','Delete “'+n+'”?')))post('/api/wifi/delete',{ssid:n})});e.append(b);u.append(e)})}
+let scanBusy=false;
+function scanText(){$('scanBtn').textContent=scanBusy?T('Suche läuft …','Searching …'):T('Netze in Reichweite suchen','Search networks in range');$('scanBtn').disabled=scanBusy}
+const bars=r=>r>-67?T('gut','good'):r>-80?T('mittel','fair'):T('schwach','weak');
+$('scanBtn').addEventListener('click',async()=>{scanBusy=true;scanText();const u=$('scanList');
+ try{let r=await (await fetch('/api/scan')).json();
+  for(let i=0;i<15&&r.running;i++){await new Promise(f=>setTimeout(f,1200));try{r=await (await fetch('/api/scan?poll')).json()}catch(e){}}
+  u.replaceChildren();const ns=(r.networks||[]).sort((x,y)=>y.rssi-x.rssi);
+  ns.forEach(n=>{const e=li(n.ssid+(n.open?' '+T('(offen)','(open)'):''),'tap'),s=document.createElement('span');e.tabIndex=0;s.className='bars';s.textContent=String(n.rssi).replace('-','−')+' dBm · '+bars(n.rssi);e.append(s);
+   const pick=()=>{$('ssid').value=n.ssid;$('npw').value='';$('npw').focus()};e.addEventListener('click',pick);e.addEventListener('keydown',k=>{if(k.key==='Enter')pick()});u.append(e)});
+  if(!ns.length)u.append(li(T('Keine Netze gefunden','No networks found'),'msg'))}catch(e){note(false,T('Keine Antwort vom Gerät','No answer from the device'))}
+ scanBusy=false;scanText()});
+const badPw=p=>p&&(p.length<8||p.length>63);
+$('f_net').addEventListener('submit',async e=>{e.preventDefault();const ssid=$('ssid').value.trim(),pw=$('npw').value;
+ if(badPw(pw)){note(false,T(...MSG.invalid));return}if(await post('/api/wifi',{ssid,pw})){$('ssid').value='';$('npw').value=''}});
+$('f_host').addEventListener('submit',async e=>{e.preventDefault();$('host').blur();await post('/api/host',{name:$('host').value.trim()})});
+$('f_ap').addEventListener('submit',async e=>{e.preventDefault();const pw=$('appw').value;
+ if(badPw(pw)){note(false,T('Passwort: leer oder 8–63 Zeichen','Password: empty or 8–63 characters'));return}if(await post('/api/appass',{pw}))$('appw').value=''});
+// ---- Status und Protokoll ----
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function dur(s){const d=Math.floor(s/86400),h=Math.floor(s/3600)%24,m=Math.floor(s/60)%60;return(d?d+T(' T. ',' d '):'')+(d||h?h+T(' Std. ',' h '):'')+m+T(' Min.',' min')}
+function status(s){st=s;nets(s);const R=[],row=(k,v,c)=>R.push('<div class="srow"><div class="k">'+k+'</div><div class="v'+(c?' '+c:'')+'">'+v+'</div></div>');
+ row(T('Uhrzeit','Time'),s.time?esc(s.time):T('noch unbekannt','not known yet'),s.time?'':'warn');
+ row(T('Quelle der Uhrzeit','Source of the time'),s.src===2?'Internet':s.src===1?'Browser':T('keine','none'));
+ row(T('Heimnetz','Home network'),s.online?esc(s.ssid)+' ('+String(s.rssi).replace('-','−')+' dBm, '+bars(s.rssi)+')':T('nicht verbunden','not connected'),s.online?'ok':s.nets.length?'warn':'');
+ if(s.online)row(T('Adresse','Address'),esc(s.host)+'.local<br>'+esc(s.ip));if(s.boards.length)row(T('Weitere Boards','Other boards'),s.boards.map(b=>'<a href="http://'+esc(b[1])+'/">'+esc(b[0])+'</a>').join('<br>'));
+ row(T('Setup-WLAN „ScopeClock-S3-Setup“','Setup Wi-Fi “ScopeClock-S3-Setup”'),s.ap?T('an','on')+', 192.168.4.1':T('aus','off'));
+ row(T('Freier Speicher','Free memory'),s.heap+' KB');row(T('Laufzeit','Uptime'),dur(s.up));row('Firmware',esc(s.v));
+ $('status').innerHTML=R.join('');$('apst').textContent=s.appass?T('gesetzt','set'):T('offen','open');$('mode').textContent=s.ap&&!s.online?T('Setup-WLAN','Setup Wi-Fi'):''}
+let stT=null;
+async function loadStatus(){clearTimeout(stT);
+ try{status(await (await fetch('/api/status')).json());
+  const l=$('log'),end=l.scrollTop+l.clientHeight>=l.scrollHeight-4,t=await (await fetch('/api/log')).text();
+  if(l.textContent!==t){l.textContent=t;if(end)l.scrollTop=l.scrollHeight}
+  if(!busy){const c=await (await fetch('/api/config')).json();if(!busy)show(c)}   // auch, was am Board verstellt wurde
+ }catch(e){}
+ clearTimeout(stT);stT=setTimeout(loadStatus,document.hidden?20000:5000)}
+setLang(lang,true);call('/api/time',{t:Date.now()});loadStatus();spy();
 </script></body></html>

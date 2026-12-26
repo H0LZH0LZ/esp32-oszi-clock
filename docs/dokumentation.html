@@ -883,13 +883,15 @@ dieselbe Schrift wie im Vollbild des Webinterfaces. Es wird nichts angeschlossen
  <li><b>WLAN:</b> Beim ersten Start öffnet die Uhr das Setup-WLAN „ScopeClock-S3-Setup“. Damit verbinden und auf der Seite
  <code>http://192.168.4.1</code> bis zu 8 Netze eintragen, die Uhr nimmt das stärkste; danach holt sie die Zeit per NTP (Zeitzone in
  <code>config.h</code>, standardmäßig Mitteleuropa). Ist keins erreichbar, öffnet sich das Setup-WLAN von selbst wieder. Im Heimnetz liegt
- dieselbe Seite unter <code>http://scope-clock-s3.local</code>; dort lassen sich auch ein Passwort für das Setup-WLAN und der Name im Netz
- einstellen. Mehrere Uhren nummerieren sich: <code>scope-clock-s3-1.local</code>, <code>scope-clock-s3-2.local</code> …</li>
+ die Seite unter <code>http://scope-clock-s3.local</code>. Mehrere Uhren nummerieren sich: <code>scope-clock-s3-1.local</code>, <code>scope-clock-s3-2.local</code> …</li>
+ <li><b>Einstellungsseite:</b> aufgebaut wie bei den anderen ESP-Projekten: Live-Bild mit den beiden Tasten, Ansicht (Aufteilung, Zifferblatt, Farbe),
+ Anzeige (Helligkeit, Drehung, Sprache), Uhrzeit vom Handy übernehmen, WLAN (Netze, Passwort des Setup-WLANs, Name im Netz), Status, Protokoll und
+ Zurücksetzen. Ausprobieren ohne Board: <a href="https://h0lzh0lz.github.io/esp32-oszi-clock/display/?lang=de" target="_blank" rel="noopener">Demo der Display-Uhr</a>.</li>
  <li><b>Taster KEY (GPIO14):</b> kurz drücken = nächste Ansicht, lang (ca. 1 s) = nächstes Zifferblatt.</li>
  <li><b>Taster BOOT (GPIO0):</b> kurz drücken = nächste Farbe (Grün, Smaragd, Mint, Grau, Neon), lang = Bild um 180° drehen.</li>
  <li><b>Beide Taster 5 s halten:</b> gespeicherte WLANs, Setup-Passwort und Namen löschen; die Uhr startet mit dem Setup-WLAN neu.</li>
 </ul>
-<p class="flush">Ansicht, Farbe, Zifferblatt und Drehung bleiben gespeichert. Gezeichnet wird in einen Helligkeitspuffer, den eine Farbtabelle
+<p class="flush">Alle Einstellungen bleiben gespeichert. Gezeichnet wird in einen Helligkeitspuffer, den eine Farbtabelle
 beim Senden in die gewählte Leuchtfarbe umsetzt (<code>render.h</code>, Linien mit Leuchtschein, Schrift Raleway aus
 <code>tools/gen_s3font.py</code>). <code>tools/s3_preview.cpp</code> übersetzt denselben Code am PC und erzeugt daraus Bilder wie Abb. 7.</p>
 

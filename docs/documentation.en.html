@@ -874,13 +874,15 @@ same font as the full-screen view of the web interface. Nothing needs to be conn
  <li><b>Wi-Fi:</b> on the first start the clock opens the setup network “ScopeClock-S3-Setup”. Connect to it and enter up to
  8 networks on the page <code>http://192.168.4.1</code>, the clock uses the strongest; it then fetches the time via NTP (time zone in
  <code>config.h</code>, Central Europe by default). If none can be reached, the setup network opens again by itself. In your home network the
- same page is at <code>http://scope-clock-s3.local</code>; there you can also set a password for the setup network and the name in the
- network. Several clocks number themselves: <code>scope-clock-s3-1.local</code>, <code>scope-clock-s3-2.local</code> …</li>
+ page is at <code>http://scope-clock-s3.local</code>. Several clocks number themselves: <code>scope-clock-s3-1.local</code>, <code>scope-clock-s3-2.local</code> …</li>
+ <li><b>Settings page:</b> laid out like in the other ESP projects: live picture with the two buttons, view (layout, dial, colour), display
+ (brightness, rotation, language), taking the time from the phone, Wi-Fi (networks, password of the setup network, name in the network), status, log
+ and reset. Try it without a board: <a href="https://h0lzh0lz.github.io/esp32-oszi-clock/display/?lang=en" target="_blank" rel="noopener">demo of the display clock</a>.</li>
  <li><b>KEY button (GPIO14):</b> short press = next view, long press (about 1 s) = next dial.</li>
  <li><b>BOOT button (GPIO0):</b> short press = next colour (green, emerald, mint, grey, neon), long press = rotate the display by 180°.</li>
  <li><b>Hold both buttons for 5 s:</b> erase the stored networks, setup password and name; the clock restarts with the setup network.</li>
 </ul>
-<p class="flush">View, colour, dial and rotation are stored. Drawing goes into a brightness buffer that a colour table converts into the chosen
+<p class="flush">All settings are stored. Drawing goes into a brightness buffer that a colour table converts into the chosen
 glow colour while sending (<code>render.h</code>, lines with glow, Raleway font from <code>tools/gen_s3font.py</code>).
 <code>tools/s3_preview.cpp</code> compiles the same code on a PC and produces images like Fig. 7 from it.</p>
 
