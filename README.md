@@ -86,6 +86,8 @@ sind Screenshots der Seite. Fotos des fertigen Geräts folgen.
 
 ## Installation
 
+**Schnellstart:** zwei Seiten zum Ausdrucken, [Deutsch](docs/Schnellstart.pdf) und [Englisch](docs/Quick-start.pdf)
+
 Am einfachsten geht es ohne Arduino-Software: [Firmware installieren](https://h0lzh0lz.github.io/esp32-oszi-clock/#kap6) schreibt die fertige Firmware direkt im Browser auf den ESP32 (Chrome/Edge am PC). Die Arduino IDE braucht man nur, wenn man die Firmware selbst ändern will:
 
 1. Boardverwalter: **esp32 by Espressif** (2.0.x oder 3.x) installieren, Board **ESP32 Dev Module**.

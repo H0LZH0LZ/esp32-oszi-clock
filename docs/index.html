@@ -212,6 +212,7 @@ html{background:var(--card)}body{min-height:100vh}   /* Safari zeigt beim Herunt
 @media (min-width:1100px){footer.copy{margin-left:280px}html.navoff footer.copy{margin-left:0}}
 /* Handy: Menü schließt nur über den Menüknopf oben links (✕), wie auf allen Projektseiten */
 @media (max-width:1099.98px){#menuBtn{z-index:45}#nav{padding-top:calc(env(safe-area-inset-top) + 64px)}}
+.lh{grid-column:1/-1;margin:10px 0 -4px;font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -310,13 +311,23 @@ html{background:var(--card)}body{min-height:100vh}   /* Safari zeigt beim Herunt
 
 <div class="grp"><h2 id="downloads-h" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">Links &amp; Dokumente</span><span data-l="en">Links &amp; documents</span></h2>
 <section>
- <a class="row" target="_blank" rel="noopener" href="https://github.com/H0LZH0LZ/esp32-oszi-clock"><span><span data-l="de">GitHub – Version 2.0</span><span data-l="en">GitHub – version 2.0</span><small class="note" data-l="de">Diese Firmware mit Quellcode, Anleitung und Werkzeugen</small><small class="note" data-l="en">This firmware with source code, guide and tools</small></span><span>›</span></a>
+ <a class="row" href="demo/" target="_blank" rel="noopener"><span>Demo<small class="note"><span data-l="de">Webinterface der Uhr im Browser ausprobieren, alle Werte sind simuliert</span><span data-l="en">Try the clock’s web interface in the browser, all values are simulated</span></small></span><span>›</span></a>
+ <a class="row" data-l="de" href="https://github.com/H0LZH0LZ/esp32-oszi-clock" target="_blank" rel="noopener"><span>GitHub<small class="note">Quellcode und Anleitung</small></span><span>›</span></a>
+ <a class="row" data-l="en" href="https://github.com/H0LZH0LZ/esp32-oszi-clock/blob/main/README.en.md" target="_blank" rel="noopener"><span>GitHub<small class="note">Source code and guide</small></span><span>›</span></a>
+ <a class="row" data-l="de" href="Schnellstart.pdf" target="_blank"><span>Schnellstart (PDF)<small class="note">Zwei Seiten A4 zum Ausdrucken</small></span><span>›</span></a>
+ <a class="row" data-l="en" href="Quick-start.pdf" target="_blank"><span>Quick start (PDF)<small class="note">Two A4 pages for printing</small></span><span>›</span></a>
  <a class="row" target="_blank" rel="noopener" data-l="de" href="ESP32_Oscilloscope_Clock_Dokumentation.pdf?v=3b2ae4b7"><span>Dokumentation (PDF)<small class="note">Aufbauanleitung, Bohrplan 1:1, Bedienung, Fehlersuche</small></span><span>›</span></a>
  <a class="row" target="_blank" rel="noopener" data-l="en" href="ESP32_Oscilloscope_Clock_Documentation.pdf?v=a33e9958"><span>Documentation (PDF)<small class="note">Assembly guide, 1:1 drilling template, operation, troubleshooting</small></span><span>›</span></a>
- <a class="row" target="_blank" rel="noopener" href="demo/"><span><span data-l="de">Testseite</span><span data-l="en">Test page</span><small class="note" data-l="de">Das Webinterface der Uhr ausprobieren – läuft im Browser, alle Werte sind simuliert</small><small class="note" data-l="en">Try the clock's web interface – runs in the browser, all values are simulated</small></span><span>›</span></a>
- <a class="row" href="#kap6"><span><span data-l="de">Firmware installieren</span><span data-l="en">Install firmware</span><small class="note" data-l="de">Direkt im Browser auf den ESP32 schreiben – oder den Sketch mit Arduino Cloud hochladen</small><small class="note" data-l="en">Write it to the ESP32 straight from the browser – or upload the sketch with Arduino Cloud</small></span><span>›</span></a>
- <a class="row" target="_blank" rel="noopener" href="https://github.com/maurohh/ESP32_OscilloscopeClock"><span><span data-l="de">GitHub – Original</span><span data-l="en">GitHub – original</span><small class="note" data-l="de">Die ursprüngliche ESP32 Oscilloscope Clock von Mauro Pintus (2018), nach deren Idee diese Version entstand</small><small class="note" data-l="en">The original ESP32 Oscilloscope Clock by Mauro Pintus (2018) that inspired this version</small></span><span>›</span></a>
- <a class="row" target="_blank" rel="noopener" href="https://fonts.google.com/specimen/Raleway"><span><span data-l="de">Schriftart Raleway</span><span data-l="en">Font Raleway</span><small class="note" data-l="de">Google Fonts – frei unter der SIL Open Font License 1.1</small><small class="note" data-l="en">Google Fonts – free under the SIL Open Font License 1.1</small></span><span>›</span></a>
+   <p class="lh"><span data-l="de">Installieren</span><span data-l="en">Install</span></p>
+ <a class="row" data-l="de" href="#kap6-1"><span>Im Browser<small class="note">Fertige Firmware mit Chrome oder Edge aufspielen</small></span><span>›</span></a>
+ <a class="row" data-l="en" href="#kap6-1-en"><span>In the browser<small class="note">Install the ready-made firmware with Chrome or Edge</small></span><span>›</span></a>
+ <a class="row" data-l="de" href="#kap6-3"><span>Arduino IDE<small class="note">ZIP laden, öffnen, hochladen</small></span><span>›</span></a>
+ <a class="row" data-l="en" href="#kap6-3-en"><span>Arduino IDE<small class="note">Get the ZIP, open it, upload</small></span><span>›</span></a>
+ <a class="row" data-l="de" href="#kap6-4"><span>PlatformIO<small class="note">Mit einem Befehl bauen und aufspielen</small></span><span>›</span></a>
+ <a class="row" data-l="en" href="#kap6-4-en"><span>PlatformIO<small class="note">Build and upload with one command</small></span><span>›</span></a>
+   <p class="lh"><span data-l="de">Vorbilder und Quellen</span><span data-l="en">Inspiration and sources</span></p>
+ <a class="row" href="https://github.com/maurohh/ESP32_OscilloscopeClock" target="_blank" rel="noopener"><span>ESP32 Oscilloscope Clock<small class="note"><span data-l="de">Idee: das Original von Mauro Pintus (2018)</span><span data-l="en">Idea: the original by Mauro Pintus (2018)</span></small></span><span>›</span></a>
+ <a class="row" href="https://fonts.google.com/specimen/Raleway" target="_blank" rel="noopener"><span><span data-l="de">Schriftart Raleway</span><span data-l="en">Font Raleway</span><small class="note"><span data-l="de">Google Fonts, frei unter der SIL Open Font License 1.1</span><span data-l="en">Google Fonts, free under the SIL Open Font License 1.1</span></small></span><span>›</span></a>
 </section></div>
 
 <!-- KAPITEL -->

@@ -1,0 +1,20 @@
+# CLAUDE.md – esp32-oszi-clock
+
+Analoge Uhr auf dem Oszilloskop, dazu eine Display-Uhr für das LILYGO T-Display-S3. Aufbau, Bedienung und Technik stehen in [`README.md`](README.md).
+
+## Zusammenarbeit
+- Antworte auf Deutsch und eher knapp. Commit-Texte auf Deutsch.
+- Jede inhaltliche Änderung in beiden Sprachen: `README.md` und `README.en.md`, Projektseite, Demo.
+- Schreibe nie „am Gerät getestet“, bevor der Nutzer es bestätigt hat.
+
+## Projektseite (gilt für alle ESP-Projekte)
+- **Links & Dokumente** in fester Reihenfolge: Demo, GitHub, Schnellstart (PDF), „Installieren“ (Im Browser, Arduino IDE, PlatformIO), „Vorbilder und Quellen“. Die Demo steht nur dort als Kachel, kein eigener Knopf.
+- **Schnellstart:** zweiseitige PDFs `docs/Schnellstart.pdf` und `docs/Quick-start.pdf`, Quelle `docs/schnellstart/`, Schrift Raleway. Ändern sich Bedienung oder Einstellungen: Texte dort anpassen und `node tools/make_schnellstart.js` laufen lassen.
+- **Drei Lademöglichkeiten** immer anbieten, in README und Projektseite: im Browser, Arduino IDE, PlatformIO.
+- Die Display-Uhr hat eine eigene Grundversion `FW_VERSION` in `ESP32S3_TDisplayClock/config.h`.
+- GitHub Actions baut `docs/` nach jedem Push neu und committet das Ergebnis, vor dem nächsten Push also erst holen.
+
+## Version (gilt für alle ESP-Projekte)
+- `tools/version.py` zählt die letzte Stelle mit jedem Commit an Code oder Webseite selbst hoch. **Nicht von Hand erhöhen.**
+- Nur für größere Schritte die Grundversion `FW_VERSION` in `ESP32_OscilloscopeClock_v2.0/ESP32_OscilloscopeClock_v2.0.ino` setzen, letzte Stelle dabei `0` (neue Funktion: `1.3.0`, großer Umbau: `2.0.0`).
+- Commits des automatischen Baus enthalten „neu gebaut“ und zählen nicht. Diese Worte sonst in keiner Commit-Nachricht verwenden.

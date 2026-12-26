@@ -96,6 +96,8 @@ pictures are screenshots of the page. Photos of the finished device will follow.
 
 ## Installation
 
+**Quick start:** two pages for printing, [English](docs/Quick-start.pdf) and [German](docs/Schnellstart.pdf)
+
 The easiest way needs no Arduino software: [Install firmware](https://h0lzh0lz.github.io/esp32-oszi-clock/#kap6) writes the ready-made firmware straight from the browser to the ESP32 (Chrome/Edge on a PC). The Arduino IDE is only needed if you want to change the firmware yourself:
 
 1. Boards manager: install **esp32 by Espressif** (2.0.x or 3.x), board **ESP32 Dev Module**.
