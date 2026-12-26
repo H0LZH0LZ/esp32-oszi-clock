@@ -53,5 +53,5 @@
 #define ROT_LANDSCAPE 1     // Drehung für das Querformat, 0–3
 
 // ---- WLAN ------------------------------------------------------------------------
-#define SETUP_AP_SSID  "ScopeClock-S3-Setup"   // offenes Setup-WLAN, wenn kein bekanntes Netz erreichbar ist
-#define WIFI_TIMEOUT_S 20                      // so lange nach dem Start auf das gespeicherte Netz warten
+#define SETUP_AP_SSID "ScopeClock-S3-Setup"    // Setup-WLAN, wenn kein bekanntes Netz erreichbar ist (Passwort auf der Seite einstellbar)
+#define WIFI_HOSTNAME "scope-clock-s3"         // Name im Netz, auf der Seite änderbar: http://scope-clock-s3.local

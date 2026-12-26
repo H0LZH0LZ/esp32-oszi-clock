@@ -440,7 +440,7 @@ function status(){const d=new Date(Date.now()+(st.off||0));const conn=!st.setup;
  return {time:hms(d),date:ok?pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+d.getFullYear():null,kw:ok?isoWeek(d):null,
   ntp:{synced:conn,overdue:false,manual:!conn&&!!st.manual,last:conn?pad(ls.getDate())+'.'+pad(ls.getMonth()+1)+'. '+hms(ls):null,server:'de.pool.ntp.org'},
   wifi:{configured:conn,connected:conn,ssid:conn?st.ssid:'',rssi:conn?st.rssi+Math.round(Math.random()*4-2):0,ip:conn?'192.168.178.42':'',host:'scope-clock.local'},
-  ap:{active:st.setup,ssid:'ScopeClock-Setup',ip:'192.168.4.1'},profile:'DIGITAL',dial,fps:205+Math.round(Math.random()*8),
+  ap:{active:st.setup,pass:!!st.appw,ssid:'ScopeClock-Setup',ip:'192.168.4.1'},profile:'DIGITAL',dial,fps:205+Math.round(Math.random()*8),
   uptime:Math.floor((Date.now()-t0)/1000)+180,heap:186000+Math.round(Math.random()*3000),fw:'2.0'}}
 const J=(o)=>Promise.resolve(new Response(JSON.stringify(o),{status:200,headers:{'Content-Type':'application/json'}}));
 const R=(ok,msg)=>J({ok,msg});
@@ -472,6 +472,7 @@ window.fetch=function(url,init){
     L('[Web] WLAN "'+s+'" '+(ex?'aktualisiert':'gespeichert'));
     if(st.setup){setTimeout(()=>{st.setup=false;st.ssid=s;L('[WiFi] verbunden mit "'+s+'", IP 192.168.178.42, RSSI -58 dBm')},3000);return R(true,'Gespeichert. Die Uhr verbindet sich jetzt …')}
     return R(true,'Gespeichert. Wird beim nächsten Verbindungsaufbau genutzt – oder „Neu verbinden“ antippen.')}
+   case '/api/appass':{const w=p.get('pw')||'';if(w&&(w.length<8||w.length>63))return R(false,'Passwort: leer oder 8–63 Zeichen');st.appw=w?1:0;return R(true,'Gespeichert, gilt ab dem nächsten Öffnen des Setup-WLANs')}
    case '/api/wifi/reset':st.nets=[];L('[Web] alle WLANs geloescht – Neustart');return R(true,'Alle Netze gelöscht. Die Uhr startet neu und öffnet das Setup-WLAN „ScopeClock-Setup“.');
    case '/api/wifi/delete':{const s=p.get('ssid');const i=st.nets.findIndex(n=>n.ssid===s&&n.source==='web');
     if(i<0)return R(false,'Dieses Netz ist nicht im Webinterface gespeichert');st.nets.splice(i,1);L('[Web] WLAN "'+s+'" geloescht – Neustart');

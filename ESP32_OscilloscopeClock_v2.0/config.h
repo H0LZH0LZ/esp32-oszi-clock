@@ -232,7 +232,7 @@ static_assert(BUTTON_FACTORY_MS >= BUTTON_LONG_MS + 5000, "config.h: BUTTON_FACT
 // ---------------------------------------------------------------------------
 // Statusseite (NTP, WLAN, Profil, Bildrate, Log) und WLAN-Einrichtung, ohne
 // Passwort. Für Handys optimiert.
-//   WEB_SETUP_AP_SSID     offenes Setup-WLAN, das die Uhr selbst aufspannt, wenn
+//   WEB_SETUP_AP_SSID     Setup-WLAN (offen oder mit Passwort aus dem Webinterface), das die Uhr selbst aufspannt, wenn
 //                         kein WLAN eingetragen ist oder keine Verbindung klappt.
 //                         Einrichtung dann unter http://192.168.4.1 (Handys öffnen
 //                         die Seite meist automatisch).

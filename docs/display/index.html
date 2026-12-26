@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Oszi-Uhr – Display</title><meta name="robots" content="noindex">
+<style>body{margin:0;min-height:100vh;display:grid;place-content:center;gap:12px;background:#050805;color:#b6ffc4;font:16px system-ui,sans-serif}canvas{width:min(100vw,640px);height:auto}div{display:flex;gap:8px;justify-content:center}button{min-height:44px;padding:0 20px;font:inherit;color:inherit;background:#0c140c;border:1px solid #3dff6a;border-radius:4px}</style></head>
+<body><canvas id="lcd" width="320" height="170" role="img" aria-label="Display"></canvas><div><button type="button" id="boot">BOOT</button><button type="button" id="key">KEY</button></div>
+<script>
+// Display-Uhr für das T-Display-S3, gezeichnet vom Code der Firmware (tools/s3_emu.cpp)
+const cv=document.getElementById('lcd'),cx=cv.getContext('2d'),en=/[?&]lang=en/.test(location.search),src=document.createElement('canvas');let ex,flip=false,shown='';
+document.documentElement.lang=en?'en':'de';
+function draw(){
+ const d=new Date(),p=ex.render(d.getFullYear(),d.getMonth()+1,d.getDate(),d.getHours(),d.getMinutes(),d.getSeconds()),up=ex.layout()===2,w=up?170:320,h=up?320:170;
+ src.width=w;src.height=h;src.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(ex.memory.buffer,p,w*h*4).slice(),w,h),0,0);
+ cx.save();if(flip){cx.translate(320,170);cx.rotate(Math.PI)}
+ if(up){cx.translate(0,170);cx.rotate(-Math.PI/2)}   // hoch: unten liegt an der USB-Buchse, hier rechts
+ cx.drawImage(src,0,0);cx.restore()}
+function key(id,k){let t=0,done=false;const b=document.getElementById(id),go=l=>{if(!k&&l)flip=!flip;else ex.press(k,l);draw()};
+ b.onpointerdown=()=>{done=false;t=setTimeout(()=>{done=true;go(1)},800)};b.onpointerup=b.onpointerleave=()=>clearTimeout(t);b.onclick=()=>{if(!done)go(0);done=false}}
+fetch('s3.wasm').then(r=>r.arrayBuffer()).then(b=>WebAssembly.instantiate(b,{})).then(w=>{ex=w.instance.exports;if(ex._initialize)ex._initialize();ex.setup(en?1:0);key('boot',0);key('key',1);draw();setInterval(()=>{const s=String(new Date().getSeconds());if(s!==shown){shown=s;draw()}},50)});
+</script></body></html>

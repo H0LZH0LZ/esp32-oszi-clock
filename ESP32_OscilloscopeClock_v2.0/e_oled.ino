@@ -470,7 +470,11 @@ static void oledUpdate()
     else if (phase == 2)             snprintf(buf, sizeof(buf), "%s", WiFi.localIP().toString().c_str());
     else                             snprintf(buf, sizeof(buf), "Signal %d dBm", (int)WiFi.RSSI());
   } else if (s_apActive) {
-    snprintf(buf, sizeof(buf), "http://%s", WiFi.softAPIP().toString().c_str());
+    // mit Passwort: im Wechsel alle 4 s Adresse und Passwort (lange Passwörter in Stücken zu 18 Zeichen)
+    const size_t len = strlen(s_apPass);
+    const uint32_t parts = len ? (len + 17) / 18 : 0, part = (millis() / 4000UL) % (parts + 1);
+    if (part) snprintf(buf, sizeof(buf), "PW %.18s", s_apPass + (part - 1) * 18);
+    else      snprintf(buf, sizeof(buf), "http://%s", WiFi.softAPIP().toString().c_str());
   } else if (wifiConfigured()) {
     snprintf(buf, sizeof(buf), "%s", tr("Keine Verbindung", "Not connected"));
   } else {

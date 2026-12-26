@@ -16,6 +16,7 @@
 static StoredNet    s_webNets[WEB_MAX_NETWORKS];
 static volatile int s_webNetCount = 0;   // gültige Einträge in s_webNets (erst Eintrag füllen, dann erhöhen)
 static bool         s_apActive    = false; // Setup-WLAN offen (siehe webApManage)
+static char         s_apPass[64]  = "";    // Passwort des Setup-WLANs (NVS "appw"), leer = offen; das OLED zeigt es an
 
 // Abstimmung zwischen wifiTask und Webserver (beide auf Core 0):
 //   s_multiCount   so viele Einträge aus s_webNets kennt WiFiMulti schon. Neue Netze
@@ -35,6 +36,7 @@ static void webNetsLoad()
   s_webNetCount = 0;
   if (!p.begin("scopeclock", true)) return;
   const int n = p.getUChar("netn", 0);
+  if (p.isKey("appw")) p.getString("appw", s_apPass, sizeof(s_apPass));
   for (int i = 0; i < n && i < WEB_MAX_NETWORKS; i++) {
     char k[12];
     snprintf(k, sizeof(k), "net_s%d", i); p.getString(k, s_webNets[s_webNetCount].ssid, sizeof(s_webNets[0].ssid));

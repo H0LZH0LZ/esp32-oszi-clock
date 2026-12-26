@@ -16,7 +16,7 @@
 //
 // Setup-WLAN (Captive Portal): Ist kein WLAN eingetragen oder seit
 // WEB_SETUP_AP_AFTER_S Sekunden keine Verbindung möglich, öffnet die Uhr das
-// offene WLAN WEB_SETUP_AP_SSID. Handy/Laptop zeigen dann automatisch die
+// WLAN WEB_SETUP_AP_SSID (ab Werk offen). Handy/Laptop zeigen dann automatisch die
 // Einrichtungsseite (alle DNS-Anfragen zeigen auf die Uhr, 192.168.4.1).
 // Steht die Verbindung zu einem bekannten WLAN 30 s lang, schließt das
 // Setup-WLAN wieder.
@@ -123,6 +123,7 @@ static void handleStatus()
   o += ",\"ip\":";                   jsonStr(o, conn ? WiFi.localIP().toString().c_str() : "");
   o += ",\"host\":";                 jsonStr(o, (String(s_mdnsName[0] ? s_mdnsName : s_host) + ".local").c_str());
   o += "},\"ap\":{\"active\":";      o += s_apActive ? "true" : "false";
+  o += ",\"pass\":";                 o += s_apPass[0] ? "true" : "false";   // nur ob gesetzt, nie das Passwort
   o += ",\"ssid\":";                 jsonStr(o, WEB_SETUP_AP_SSID);
   o += ",\"ip\":";                   jsonStr(o, WiFi.softAPIP().toString().c_str());
   o += "},\"profile\":";             jsonStr(o, profileName(g_scopeProfile));
@@ -277,8 +278,32 @@ static void handleWifiDelete()
 
 // POST /api/wifi/reset – alle gespeicherten WLANs löschen, danach Neustart.
 // Ohne bekanntes Netz öffnet die Uhr anschließend das Setup-WLAN.
+static void apPassSave(const char *pw)
+{
+  strlcpy(s_apPass, pw, sizeof(s_apPass));
+  Preferences p;
+  if (!p.begin("scopeclock", false)) return;
+  if (pw[0]) p.putString("appw", pw); else p.remove("appw");
+  p.end();
+}
+
+// POST /api/appass – Passwort des Setup-WLANs (pw, leer = offen), gilt ab dem nächsten Öffnen
+static void handleApPass()
+{
+  const String pw = web.arg("pw");
+  if (pw.length() && (pw.length() < 8 || pw.length() > 63)) {
+    sendJsonResult(false, tr("Passwort: leer oder 8–63 Zeichen", "Password: empty or 8–63 characters"));
+    return;
+  }
+  apPassSave(pw.c_str());
+  logMsg("%s", pw.length() ? tr("[Web] Setup-WLAN bekommt ein Passwort", "[Web] setup network gets a password")
+                           : tr("[Web] Setup-WLAN ist offen", "[Web] setup network is open"));
+  sendJsonResult(true, tr("Gespeichert, gilt ab dem nächsten Öffnen des Setup-WLANs", "Saved, applies the next time the setup network opens"));
+}
+
 static void handleWifiReset()
 {
+  apPassSave("");
   s_webNetCount = 0;
   webNetsSave();
   logMsg(tr("[Web] alle WLANs geloescht – Neustart", "[Web] all networks deleted – restarting"));
@@ -987,6 +1012,7 @@ static void webStart()
   web.on("/api/wifi",        HTTP_POST, handleWifiSave);
   web.on("/api/wifi/delete", HTTP_POST, handleWifiDelete);
   web.on("/api/wifi/reset",  HTTP_POST, handleWifiReset);
+  web.on("/api/appass",      HTTP_POST, handleApPass);
   web.on("/api/reconnect",   HTTP_POST, handleReconnect);
   web.on("/api/dial",        HTTP_POST, handleDial);
   web.on("/api/time",        HTTP_POST, handleTimeSet);
@@ -1014,7 +1040,7 @@ static void webApManage()
   const bool want = !conn && (!wifiConfigured() || now - s_lastConnMs >= WEB_SETUP_AP_AFTER_S * 1000UL);
   if (want && !s_apActive) {
     WiFi.mode(WIFI_AP_STA);
-    WiFi.softAP(WEB_SETUP_AP_SSID);                      // offenes WLAN, ohne Passwort
+    WiFi.softAP(WEB_SETUP_AP_SSID, s_apPass[0] ? s_apPass : nullptr);   // ohne Passwort offen
     dns.start(53, "*", WiFi.softAPIP());                 // jeder Name → Uhr (Captive Portal)
     s_apActive = true;
     logMsg(tr("[Web] Setup-WLAN \"%s\" aktiv – Einrichtung unter http://%s", "[Web] setup network \"%s\" active – set up at http://%s"),

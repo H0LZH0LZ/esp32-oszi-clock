@@ -11,9 +11,10 @@
 //
 // Taster:  rechts (KEY, GPIO14):  kurz = nächste Ansicht,  lang = nächstes Zifferblatt
 //          links  (BOOT, GPIO0):  kurz = nächste Farbe,    lang = Bild um 180° drehen
-//          beide 5 s halten:      gespeichertes WLAN löschen und neu starten
-// WLAN: Beim ersten Start (oder wenn das Netz 20 s nicht erreichbar ist) öffnet die Uhr das
-// Setup-WLAN „ScopeClock-S3-Setup“; dort unter http://192.168.4.1 Netz und Passwort eintragen.
+//          beide 5 s halten:      gespeicherte WLANs, Passwort und Name löschen und neu starten
+// WLAN: Ist kein gespeichertes Netz erreichbar, öffnet die Uhr das Setup-WLAN „ScopeClock-S3-Setup“; dort unter
+// http://192.168.4.1 bis zu 8 Netze eintragen. Im Heimnetz liegt dieselbe Seite unter http://scope-clock-s3.local.
+// Mehrere Uhren im selben Netz nummerieren sich: scope-clock-s3-1, -2 …
 //
 // Board: „LilyGo T-Display-S3“ (esp32 by Espressif 3.x), Bibliothek: LovyanGFX
 // (c) 2026 Christian Holz – MIT-Lizenz, Idee: ESP32 Oscilloscope Clock von Mauro Pintus (2018)
@@ -21,7 +22,6 @@
 #include <Arduino.h>
 #include <WiFi.h>
 #include <WebServer.h>
-#include <DNSServer.h>
 #include <Preferences.h>
 #include <time.h>
 #define LGFX_USE_V1
@@ -29,6 +29,9 @@
 #include "config.h"
 #include "render.h"
 #include "keys.h"
+#include "names.h"
+#include "net.h"
+#include "page.h"
 
 // ---- Display: ST7789 an 8-Bit-Parallelbus --------------------------------------------
 class LGFX : public lgfx::LGFX_Device {
@@ -63,11 +66,7 @@ static LGFX lcd;
 static Preferences prefs;
 static s3::View view{START_LAYOUT, START_DIAL, START_TINT, UI_LANG};
 static bool flip = false;               // Bild um 180° gedreht
-static char ssid[33] = "", pass[65] = "";
-static bool portal = false, everConnected = false;
-static uint32_t wifiStart = 0;
 static WebServer server(80);
-static DNSServer dns;
 static char note[48] = "";              // kurzer Hinweis nach einem Tastendruck
 static uint32_t noteUntil = 0;
 static bool dirty = true;
@@ -151,7 +150,7 @@ static void pollKeys()
     if (!both) both = millis() | 1;
     keyView.longDone = keyColor.longDone = true;    // kein Einzel-Ereignis beim Loslassen
     if (millis() - both >= KEY_RESET_MS) {
-      prefs.remove("ssid"); prefs.remove("pass");
+      net::erase(); names::erase();
       const char *l[] = {tr("WLAN gelöscht", "Wi-Fi erased"), tr("Neustart …", "Restarting …")};
       s3::renderMessage(view, l, 2); present();
       delay(1500); ESP.restart();
@@ -163,66 +162,76 @@ static void pollKeys()
   pollKey(keyColor, v);
 }
 
-// ---- Setup-WLAN mit Einrichtungsseite -----------------------------------------------------
-static String htmlEsc(const String &s)
-{
-  String o; o.reserve(s.length() + 8);
-  for (char ch : s) { if (ch == '<') o += "&lt;"; else if (ch == '>') o += "&gt;"; else if (ch == '&') o += "&amp;"; else if (ch == '"') o += "&quot;"; else o += ch; }
-  return o;
-}
+// ---- Einrichtungsseite, im Setup-WLAN und im Heimnetz (WLAN-Ablauf: net.*, Name und Nummer: names.*) ----
+static uint32_t reconnectAt = 0;        // nach dem Speichern erst antworten, dann verbinden
 
-static void handleRoot()
-{
-  const int n = WiFi.scanNetworks();
-  String o = F("<!doctype html><html><meta charset=utf-8><meta name=viewport content=\"width=device-width,initial-scale=1\">"
-               "<title>Scope Clock S3</title><style>body{font:16px system-ui,sans-serif;background:#050805;color:#b6ffc4;max-width:420px;margin:auto;padding:20px}"
-               "input,button{width:100%;box-sizing:border-box;font-size:17px;padding:10px;margin:6px 0 14px;border-radius:8px;border:1px solid #3dff6a;background:#0c140c;color:#e4fff0}"
-               "button{background:#3dff6a;color:#050805;font-weight:600}</style><h2>Scope Clock S3</h2><form method=post action=/save>");
-  o += tr("<label>WLAN-Name</label>", "<label>Wi-Fi name</label>");
-  o += F("<input name=ssid list=nets required maxlength=32><datalist id=nets>");
-  for (int i = 0; i < n; i++) { o += F("<option value=\""); o += htmlEsc(WiFi.SSID(i)); o += F("\">"); }
-  o += F("</datalist>");
-  o += tr("<label>Passwort</label>", "<label>Password</label>");
-  o += F("<input name=pass type=password maxlength=63><button>");
-  o += tr("Speichern und verbinden", "Save and connect");
-  o += F("</button></form></html>");
-  server.send(200, "text/html; charset=utf-8", o);
-}
-
-static void handleSave()
-{
-  const String s = server.arg("ssid"), p = server.arg("pass");
-  if (s.isEmpty() || s.length() > 32 || p.length() > 63 || (p.length() > 0 && p.length() < 8)) {
-    server.send(400, "text/plain; charset=utf-8", tr("Ungültige Eingabe (Passwort leer oder 8–63 Zeichen)", "Invalid input (password empty or 8–63 characters)"));
-    return;
+static String quote(const String& s) {
+  String o = "\"";
+  for (size_t i = 0; i < s.length(); i++) {
+    const char c = s[i];
+    if (c == '"' || c == '\\') { o += '\\'; o += c; }
+    else if (uint8_t(c) < 0x20) { char b[8]; snprintf(b, sizeof(b), "\\u%04x", c); o += b; }
+    else o += c;
   }
-  prefs.putString("ssid", s); prefs.putString("pass", p);
-  server.send(200, "text/html; charset=utf-8", tr("<meta charset=utf-8><p>Gespeichert – die Uhr startet neu und verbindet sich.</p>",
-                                                    "<meta charset=utf-8><p>Saved – the clock restarts and connects.</p>"));
-  delay(800);
-  ESP.restart();
+  return o + '"';
 }
 
-static void startPortal()
+static void json(const String &s) { server.sendHeader("Cache-Control", "no-store"); server.send(200, "application/json", s); }
+static void result(const char *code) { json(String("{\"r\":\"") + code + "\"}"); }   // Text dazu hat die Seite
+
+static void sendStatus()
 {
-  if (portal) return;
-  WiFi.mode(ssid[0] ? WIFI_AP_STA : WIFI_AP);       // mit gespeichertem Netz: weiter im Hintergrund verbinden
-  WiFi.softAP(SETUP_AP_SSID);
-  dns.start(53, "*", WiFi.softAPIP());              // jede Adresse zeigt auf die Uhr (Handy öffnet die Seite selbst)
-  server.on("/", HTTP_GET, handleRoot);
-  server.on("/save", HTTP_POST, handleSave);
-  server.onNotFound([] { server.sendHeader("Location", "http://192.168.4.1/"); server.send(302, "text/plain", ""); });
+  const bool on = net::online();
+  String j = "{" + names::json() + ",\"online\":" + (on ? 1 : 0) + ",\"ssid\":" + quote(on ? WiFi.SSID() : String()) +
+             ",\"ip\":\"" + (on ? WiFi.localIP().toString() : String()) + "\",\"rssi\":" + (on ? int(WiFi.RSSI()) : 0) +
+             ",\"appass\":" + (net::apPass().length() ? 1 : 0) + ",\"v\":\"" FW_VERSION "\",\"nets\":[";
+  for (int i = 0; i < net::count(); i++) j += (i ? "," : "") + quote(net::ssid(i));
+  json(j + "]}");
+}
+
+static void sendScan() {
+  if (!server.hasArg("poll")) net::startScan();
+  if (net::scanning()) { json("{\"running\":1}"); return; }
+  String j = "{\"running\":0,\"networks\":[";
+  for (int i = 0; i < net::foundCount(); i++) {
+    const net::Found& f = net::found(i);
+    j += String(i ? "," : "") + "{\"ssid\":" + quote(f.ssid) + ",\"rssi\":" + f.rssi + ",\"open\":" + (f.open ? 1 : 0) + "}";
+  }
+  json(j + "]}");
+}
+
+static void postWifi() {
+  String ssid = server.arg("ssid");
+  ssid.trim();
+  if (!net::validNet(ssid, server.arg("pw"))) { result("invalid"); return; }
+  if (!net::add(ssid, server.arg("pw"))) { result("full"); return; }
+  result("ok");
+  reconnectAt = (millis() + 500) | 1;
+}
+
+static void postWifiDelete() {
+  const String ssid = server.arg("ssid");
+  const bool current = net::online() && WiFi.SSID() == ssid;
+  if (!net::remove(ssid)) { result("notfound"); return; }
+  result("ok");
+  if (current) reconnectAt = (millis() + 500) | 1;
+}
+
+static void webStart()
+{
+  server.on("/", HTTP_GET, [] { server.sendHeader("Cache-Control", "no-cache"); server.send_P(200, "text/html; charset=utf-8", PAGE); });
+  server.on("/api/status", HTTP_GET, sendStatus);
+  server.on("/api/scan", HTTP_GET, sendScan);
+  server.on("/api/wifi", HTTP_POST, postWifi);
+  server.on("/api/wifi/delete", HTTP_POST, postWifiDelete);
+  server.on("/api/appass", HTTP_POST, [] { result(net::setApPass(server.arg("pw")) ? "ok" : "invalid"); });
+  server.on("/api/host", HTTP_POST, [] { result(names::set(server.arg("name")) ? "ok" : "badname"); });
+  server.onNotFound([] {
+    if (!net::apOn()) { server.send(404, "text/plain", "404"); return; }
+    server.sendHeader("Location", "http://" + WiFi.softAPIP().toString() + "/");   // Handy öffnet die Seite im Setup-WLAN von selbst
+    server.send(302, "text/plain", "");
+  });
   server.begin();
-  portal = true; dirty = true;
-}
-
-static void stopPortal()
-{
-  if (!portal) return;
-  server.stop(); dns.stop();
-  WiFi.softAPdisconnect(true);
-  WiFi.mode(WIFI_STA);
-  portal = false;
 }
 
 // ---- Start ----------------------------------------------------------------------------------
@@ -237,8 +246,6 @@ void setup()
   view.tint   = prefs.getUChar("tint", START_TINT) % s3::TINT_COUNT;
   view.dial   = prefs.getUChar("dial", START_DIAL) % s3::DIAL_COUNT;
   flip        = prefs.getBool("flip", false);
-  prefs.getString("ssid", ssid, sizeof ssid);
-  prefs.getString("pass", pass, sizeof pass);
 
   lcd.init();
   lcd.setBrightness(BACKLIGHT);
@@ -247,25 +254,24 @@ void setup()
   s3::renderMessage(view, l, 2); present();
 
   configTzTime(TZ_INFO, NTP_SERVER_1, NTP_SERVER_2, NTP_SERVER_3);
-  WiFi.setHostname("scope-clock-s3");
-  if (ssid[0]) { WiFi.mode(WIFI_STA); WiFi.setAutoReconnect(true); WiFi.begin(ssid, pass); }
-  else startPortal();
-  wifiStart = millis();
+  net::setEnglish(view.lang);
+  net::begin();
+  webStart();
   Serial.printf("ESP32S3 T-Display Clock v%s\n", FW_VERSION);
 }
 
 void loop()
 {
   pollKeys();
-  if (portal) { dns.processNextRequest(); server.handleClient(); }
+  net::loop(millis());
+  server.handleClient();
+  if (reconnectAt && int32_t(millis() - reconnectAt) >= 0) { reconnectAt = 0; net::reconnect(); }
 
-  const bool conn = WiFi.status() == WL_CONNECTED;
-  if (conn && !everConnected) { everConnected = true; Serial.printf("WLAN verbunden, IP %s\n", WiFi.localIP().toString().c_str()); dirty = true; }
-  if (!conn && !everConnected && !portal && millis() - wifiStart > WIFI_TIMEOUT_S * 1000UL) startPortal();
+  static bool wasOnline = false, apWasOn = false;
+  if (net::online() != wasOnline || net::apOn() != apWasOn) { wasOnline = net::online(); apWasOn = net::apOn(); dirty = true; }
 
   struct tm t;
   const bool valid = getLocalTime(&t, 0) && t.tm_year >= 124;
-  if (valid && portal && conn) stopPortal();               // Netz da, Zeit da: Setup-WLAN schließen
 
   static int lastSec = -1;
   if (noteUntil && (int32_t)(millis() - noteUntil) >= 0) { noteUntil = 0; note[0] = 0; dirty = true; }
@@ -277,17 +283,17 @@ void loop()
     static uint32_t lastMsg = 0;
     if (dirty || millis() - lastMsg > 1000) {
       lastMsg = millis(); dirty = false;
-      char ip[24];
-      if (portal) {
-        const char *l[] = {tr("WLAN einrichten", "Set up Wi-Fi"), SETUP_AP_SSID, "http://192.168.4.1"};
-        s3::renderMessage(view, l, 3);
-      } else if (conn) {
-        snprintf(ip, sizeof ip, "%s", WiFi.localIP().toString().c_str());
-        const char *l[] = {tr("Zeit wird geholt …", "Fetching time …"), ip};
+      if (net::online()) {
+        const String ip = WiFi.localIP().toString();
+        const char *l[] = {tr("Zeit wird geholt …", "Fetching time …"), ip.c_str()};
         s3::renderMessage(view, l, 2);
+      } else if (net::apOn()) {
+        const String pw = net::apPass();
+        const char *l[] = {tr("WLAN einrichten", "Set up Wi-Fi"), SETUP_AP_SSID, "http://192.168.4.1", tr("Passwort:", "Password:"), pw.c_str()};
+        s3::renderMessage(view, l, pw.length() ? 5 : 3);
       } else {
-        const char *l[] = {tr("Verbinde mit", "Connecting to"), ssid};
-        s3::renderMessage(view, l, 2);
+        const char *l[] = {tr("Verbinde mit WLAN …", "Connecting to Wi-Fi …")};
+        s3::renderMessage(view, l, 1);
       }
       if (note[0]) s3::text(F12, s3::W / 2, s3::H - 10, note, 170, 1);
       present();

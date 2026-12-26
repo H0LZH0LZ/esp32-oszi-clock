@@ -871,12 +871,14 @@ same font as the full-screen view of the web interface. Nothing needs to be conn
  <li><b>Install:</b> in the browser with the “Install display clock (T-Display-S3)” button on the project page, as in section 6.1.
  If no port appears, hold the BOOT button while plugging in the USB cable. With the Arduino IDE: board “LilyGo T-Display-S3”,
  library <b>LovyanGFX</b>. With PlatformIO: <code>pio run -d ESP32S3_TDisplayClock -t upload</code>.</li>
- <li><b>Wi-Fi:</b> on the first start the clock opens the setup network “ScopeClock-S3-Setup”. Connect to it and enter network and
- password on the page <code>http://192.168.4.1</code>; the clock then fetches the time via NTP (time zone in <code>config.h</code>,
- Central Europe by default).</li>
+ <li><b>Wi-Fi:</b> on the first start the clock opens the setup network “ScopeClock-S3-Setup”. Connect to it and enter up to
+ 8 networks on the page <code>http://192.168.4.1</code>, the clock uses the strongest; it then fetches the time via NTP (time zone in
+ <code>config.h</code>, Central Europe by default). If none can be reached, the setup network opens again by itself. In your home network the
+ same page is at <code>http://scope-clock-s3.local</code>; there you can also set a password for the setup network and the name in the
+ network. Several clocks number themselves: <code>scope-clock-s3-1.local</code>, <code>scope-clock-s3-2.local</code> …</li>
  <li><b>KEY button (GPIO14):</b> short press = next view, long press (about 1 s) = next dial.</li>
  <li><b>BOOT button (GPIO0):</b> short press = next colour (green, emerald, mint, grey, neon), long press = rotate the display by 180°.</li>
- <li><b>Hold both buttons for 5 s:</b> erase the stored Wi-Fi; the clock restarts with the setup network.</li>
+ <li><b>Hold both buttons for 5 s:</b> erase the stored networks, setup password and name; the clock restarts with the setup network.</li>
 </ul>
 <p class="flush">View, colour, dial and rotation are stored. Drawing goes into a brightness buffer that a colour table converts into the chosen
 glow colour while sending (<code>render.h</code>, lines with glow, Raleway font from <code>tools/gen_s3font.py</code>).
@@ -1137,6 +1139,8 @@ group has “Reset to defaults”; the change can then be undone with “Undo”
  <tr><td>Add network</td><td>SSID 1–32, password empty or 8–63 characters</td><td>Saves a new network or a changed password (after a password change the clock restarts briefly). Leave the password empty for open networks.
  Then “Reconnect” so that the clock chooses the strongest network again.</td></tr>
  <tr><td>Reconnect</td><td>–</td><td>Briefly disconnects and connects to the strongest known network; the page is unreachable for a few seconds.</td></tr>
+ <tr><td>Password of the setup network</td><td>open</td><td>8–63 characters, save empty = open. Applies the next time it opens. The OLED shows the password alternating with the address while
+ the setup network is running.</td></tr>
  <tr><td>Reset Wi-Fi</td><td>–</td><td>Deletes all saved networks after confirmation. The clock restarts and opens the setup network
  “ScopeClock-Setup” for a new set-up.</td></tr>
 </table>
