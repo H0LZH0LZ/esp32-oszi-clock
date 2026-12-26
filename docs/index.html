@@ -314,8 +314,8 @@ html{background:var(--card)}body{min-height:100vh}   /* Safari zeigt beim Herunt
  <a class="row" href="demo/" target="_blank" rel="noopener"><span>Demo<small class="note"><span data-l="de">Webinterface der Uhr im Browser ausprobieren, alle Werte sind simuliert</span><span data-l="en">Try the clock’s web interface in the browser, all values are simulated</span></small></span><span>›</span></a>
  <a class="row" data-l="de" href="https://github.com/H0LZH0LZ/esp32-oszi-clock" target="_blank" rel="noopener"><span>GitHub<small class="note">Quellcode und Anleitung</small></span><span>›</span></a>
  <a class="row" data-l="en" href="https://github.com/H0LZH0LZ/esp32-oszi-clock/blob/main/README.en.md" target="_blank" rel="noopener"><span>GitHub<small class="note">Source code and guide</small></span><span>›</span></a>
- <a class="row" data-l="de" href="Schnellstart.pdf" target="_blank"><span>Schnellstart (PDF)<small class="note">Zwei Seiten A4 zum Ausdrucken</small></span><span>›</span></a>
- <a class="row" data-l="en" href="Quick-start.pdf" target="_blank"><span>Quick start (PDF)<small class="note">Two A4 pages for printing</small></span><span>›</span></a>
+ <a class="row" data-l="de" href="Schnellstart.pdf" target="_blank"><span>Schnellstart (PDF)<small class="note">Display-Uhr auf dem T-Display-S3, zwei Seiten A4</small></span><span>›</span></a>
+ <a class="row" data-l="en" href="Quick-start.pdf" target="_blank"><span>Quick start (PDF)<small class="note">Display clock on the T-Display-S3, two A4 pages</small></span><span>›</span></a>
  <a class="row" target="_blank" rel="noopener" data-l="de" href="ESP32_Oscilloscope_Clock_Dokumentation.pdf?v=3b2ae4b7"><span>Dokumentation (PDF)<small class="note">Aufbauanleitung, Bohrplan 1:1, Bedienung, Fehlersuche</small></span><span>›</span></a>
  <a class="row" target="_blank" rel="noopener" data-l="en" href="ESP32_Oscilloscope_Clock_Documentation.pdf?v=a33e9958"><span>Documentation (PDF)<small class="note">Assembly guide, 1:1 drilling template, operation, troubleshooting</small></span><span>›</span></a>
    <p class="lh"><span data-l="de">Installieren</span><span data-l="en">Install</span></p>
@@ -1716,7 +1716,7 @@ dieselbe Schrift wie im Vollbild des Webinterfaces. Es wird nichts angeschlossen
 <ul>
  <li><b>Installieren:</b> im Browser über den Knopf „Display-Uhr installieren (T-Display-S3)“ auf der Projektseite, wie in Abschnitt 6.1.
  Erscheint kein Anschluss, den Taster BOOT gedrückt halten, während das USB-Kabel eingesteckt wird. Mit der Arduino IDE: Board
- „LilyGo T-Display-S3“, Bibliothek <b>LovyanGFX</b>.</li>
+ „LilyGo T-Display-S3“, Bibliothek <b>LovyanGFX</b>. Mit PlatformIO: <code>pio run -d ESP32S3_TDisplayClock -t upload</code>.</li>
  <li><b>WLAN:</b> Beim ersten Start öffnet die Uhr das Setup-WLAN „ScopeClock-S3-Setup“. Damit verbinden und auf der Seite
  <code>http://192.168.4.1</code> Netz und Passwort eintragen; danach holt die Uhr die Zeit per NTP (Zeitzone in <code>config.h</code>,
  standardmäßig Mitteleuropa).</li>
@@ -1789,7 +1789,7 @@ same font as the full-screen view of the web interface. Nothing needs to be conn
 <ul>
  <li><b>Install:</b> in the browser with the “Install display clock (T-Display-S3)” button on the project page, as in section 6.1.
  If no port appears, hold the BOOT button while plugging in the USB cable. With the Arduino IDE: board “LilyGo T-Display-S3”,
- library <b>LovyanGFX</b>.</li>
+ library <b>LovyanGFX</b>. With PlatformIO: <code>pio run -d ESP32S3_TDisplayClock -t upload</code>.</li>
  <li><b>Wi-Fi:</b> on the first start the clock opens the setup network “ScopeClock-S3-Setup”. Connect to it and enter network and
  password on the page <code>http://192.168.4.1</code>; the clock then fetches the time via NTP (time zone in <code>config.h</code>,
  Central Europe by default).</li>

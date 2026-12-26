@@ -870,7 +870,7 @@ same font as the full-screen view of the web interface. Nothing needs to be conn
 <ul>
  <li><b>Install:</b> in the browser with the “Install display clock (T-Display-S3)” button on the project page, as in section 6.1.
  If no port appears, hold the BOOT button while plugging in the USB cable. With the Arduino IDE: board “LilyGo T-Display-S3”,
- library <b>LovyanGFX</b>.</li>
+ library <b>LovyanGFX</b>. With PlatformIO: <code>pio run -d ESP32S3_TDisplayClock -t upload</code>.</li>
  <li><b>Wi-Fi:</b> on the first start the clock opens the setup network “ScopeClock-S3-Setup”. Connect to it and enter network and
  password on the page <code>http://192.168.4.1</code>; the clock then fetches the time via NTP (time zone in <code>config.h</code>,
  Central Europe by default).</li>

@@ -86,7 +86,7 @@ sind Screenshots der Seite. Fotos des fertigen Geräts folgen.
 
 ## Installation
 
-**Schnellstart:** zwei Seiten zum Ausdrucken, [Deutsch](docs/Schnellstart.pdf) und [Englisch](docs/Quick-start.pdf)
+**Schnellstart für die Display-Uhr (T-Display-S3):** zwei Seiten zum Ausdrucken, [Deutsch](docs/Schnellstart.pdf) und [Englisch](docs/Quick-start.pdf)
 
 Am einfachsten geht es ohne Arduino-Software: [Firmware installieren](https://h0lzh0lz.github.io/esp32-oszi-clock/#kap6) schreibt die fertige Firmware direkt im Browser auf den ESP32 (Chrome/Edge am PC). Die Arduino IDE braucht man nur, wenn man die Firmware selbst ändern will:
 
@@ -115,7 +115,7 @@ Am einfachsten geht es ohne Arduino-Software: [Firmware installieren](https://h0
    es ist kein neues Hochladen nötig.
    (Den Taster nicht beim Einschalten drücken, sonst startet der ESP32 im Download-Modus.)
 
-Alternativ mit PlatformIO: `pio run -t upload` (Variante A, Huge APP) oder `pio run -e standard -t upload` (Variante B).
+Mit PlatformIO: `pio run -t upload` (Variante A, Huge APP) oder `pio run -e standard -t upload` (Variante B). Display-Uhr für das T-Display-S3: `pio run -d ESP32S3_TDisplayClock -t upload`.
 
 Die Startwerte aller Einstellungen (Zeitzone, Pins, Zifferblatt, Verweilzeit des Strahls, Oszilloskop-Profil)
 stehen in `ESP32_OscilloscopeClock_v2.0/config.h`. Im Betrieb ändert man sie bequemer im Webinterface.

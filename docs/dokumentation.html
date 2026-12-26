@@ -879,7 +879,7 @@ dieselbe Schrift wie im Vollbild des Webinterfaces. Es wird nichts angeschlossen
 <ul>
  <li><b>Installieren:</b> im Browser über den Knopf „Display-Uhr installieren (T-Display-S3)“ auf der Projektseite, wie in Abschnitt 6.1.
  Erscheint kein Anschluss, den Taster BOOT gedrückt halten, während das USB-Kabel eingesteckt wird. Mit der Arduino IDE: Board
- „LilyGo T-Display-S3“, Bibliothek <b>LovyanGFX</b>.</li>
+ „LilyGo T-Display-S3“, Bibliothek <b>LovyanGFX</b>. Mit PlatformIO: <code>pio run -d ESP32S3_TDisplayClock -t upload</code>.</li>
  <li><b>WLAN:</b> Beim ersten Start öffnet die Uhr das Setup-WLAN „ScopeClock-S3-Setup“. Damit verbinden und auf der Seite
  <code>http://192.168.4.1</code> Netz und Passwort eintragen; danach holt die Uhr die Zeit per NTP (Zeitzone in <code>config.h</code>,
  standardmäßig Mitteleuropa).</li>

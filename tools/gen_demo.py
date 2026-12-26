@@ -99,6 +99,7 @@ def main():
     page = ('<!doctype html>\n<html lang="de"><head><meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width,initial-scale=1">\n'
             '<title>Scope Clock Webinterface – Demo</title>\n'
+            '<script>/* ?lang=de oder ?lang=en in der Adresse geht vor */try{const l=new URLSearchParams(location.search).get(\'lang\');if(l===\'de\'||l===\'en\')localStorage.setItem(\'oscilloscope-clock.lang\',l)}catch(e){}</script>\n'
             f'<script>{head_js}</script>\n<style>{style}</style></head><body>\n{body}\n'
             f'<script>{api}</script>\n<script>{settings}</script>\n<script>{script}\n{ui}</script>\n'
             '</body></html>\n')

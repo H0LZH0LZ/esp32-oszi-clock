@@ -2,6 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Scope Clock Webinterface – Demo</title>
+<script>/* ?lang=de oder ?lang=en in der Adresse geht vor */try{const l=new URLSearchParams(location.search).get('lang');if(l==='de'||l==='en')localStorage.setItem('oscilloscope-clock.lang',l)}catch(e){}</script>
 <script>
 var KEY='oscilloscope-clock.';
 try{const m=localStorage.getItem(KEY+'theme');if(m==='light'||m==='dark'){document.documentElement.dataset.theme=m;document.documentElement.style.colorScheme=m}
@@ -911,7 +912,7 @@ window.__demo=st;window.__demoLog=L;
 <script>// ===== Demo-Schicht, Teil 2: Einstellungen =====
 (function(){
 const TZ=[["Mitteleuropa (Berlin, Wien, Zürich)","CET-1CEST,M3.5.0,M10.5.0/3"],["Westeuropa (London, Lissabon)","GMT0BST,M3.5.0/1,M10.5.0"],["Osteuropa (Helsinki, Athen)","EET-2EEST,M3.5.0/3,M10.5.0/4"],["Moskau","MSK-3"],["UTC","UTC0"],["USA Ost (New York)","EST5EDT,M3.2.0,M11.1.0"],["USA Zentral (Chicago)","CST6CDT,M3.2.0,M11.1.0"],["USA Mountain (Denver)","MST7MDT,M3.2.0,M11.1.0"],["USA West (Los Angeles)","PST8PDT,M3.2.0,M11.1.0"],["Indien (Delhi)","IST-5:30"],["China (Peking)","CST-8"],["Japan (Tokio)","JST-9"],["Australien Ost (Sydney)","AEST-10AEDT,M10.1.0,M4.1.0/3"]];
-const D={profile:1,dial:0,dialAuto:0,scopeShift:true,beamNs:3000,handPct:55,tickPct:100,digitPct:100,jumpSpeed:24,zblank:false,zblankHigh:true,fixedFps:false,jumpSettleNs:10000,tz:TZ[0][1],ntp:"de.pool.ntp.org",oledPct:50,oledSec:true,oledShift:true,oledFlip:false,lang:'de',h12:false,host:'scope-clock',rtc:true};
+const D={profile:1,dial:0,dialAuto:0,scopeShift:true,beamNs:3000,handPct:55,tickPct:100,digitPct:100,jumpSpeed:24,zblank:false,zblankHigh:true,fixedFps:false,jumpSettleNs:10000,tz:TZ[0][1],ntp:"de.pool.ntp.org",oledPct:50,oledSec:true,oledShift:true,oledFlip:false,lang:/[?&]lang=en\b/.test(location.search)?'en':'de',h12:false,host:'scope-clock',rtc:true};
 const S=Object.assign({},D);
 S.test=true;let testTouched=false;setTimeout(()=>{if(!testTouched){S.test=false;window.__demoLog&&window.__demoLog('[Scope] Start-Testbild beendet, Uhr laeuft')}},10000);   // wie die Uhr: Testbild 10 s nach dem Einschalten
 const TZEN=['Central Europe (Berlin, Vienna, Zurich)','Western Europe (London, Lisbon)','Eastern Europe (Helsinki, Athens)','Moscow','UTC','US Eastern (New York)','US Central (Chicago)','US Mountain (Denver)','US Pacific (Los Angeles)','India (Delhi)','China (Beijing)','Japan (Tokyo)','Australia Eastern (Sydney)'];

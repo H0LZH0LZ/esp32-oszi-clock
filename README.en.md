@@ -96,7 +96,7 @@ pictures are screenshots of the page. Photos of the finished device will follow.
 
 ## Installation
 
-**Quick start:** two pages for printing, [English](docs/Quick-start.pdf) and [German](docs/Schnellstart.pdf)
+**Quick start for the display clock (T-Display-S3):** two pages for printing, [English](docs/Quick-start.pdf) and [German](docs/Schnellstart.pdf)
 
 The easiest way needs no Arduino software: [Install firmware](https://h0lzh0lz.github.io/esp32-oszi-clock/#kap6) writes the ready-made firmware straight from the browser to the ESP32 (Chrome/Edge on a PC). The Arduino IDE is only needed if you want to change the firmware yourself:
 
@@ -124,7 +124,7 @@ The easiest way needs no Arduino software: [Install firmware](https://h0lzh0lz.g
    (also without an OLED). The setting is saved, no new upload is
    needed. (Do not press the button while powering up, otherwise the ESP32 starts in download mode.)
 
-Alternatively with PlatformIO: `pio run -t upload` (variant A, Huge APP) or `pio run -e standard -t upload` (variant B).
+With PlatformIO: `pio run -t upload` (variant A, Huge APP) or `pio run -e standard -t upload` (variant B). Display clock for the T-Display-S3: `pio run -d ESP32S3_TDisplayClock -t upload`.
 
 The start values of all settings (time zone, pins, dial, beam dwell time, oscilloscope profile)
 are in `ESP32_OscilloscopeClock_v2.0/config.h`. At run time it is easier to change them in the web
