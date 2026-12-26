@@ -14,7 +14,7 @@
 var KEY='oscilloscope-clock.';
 try{const m=localStorage.getItem(KEY+'theme');if(m==='light'||m==='dark'){document.documentElement.dataset.theme=m;document.documentElement.style.colorScheme=m}
  if(localStorage.getItem(KEY+'navoff')==='1')document.documentElement.classList.add('navoff');   // Seitenmenü eingeklappt (breite Bildschirme)
- const l=localStorage.getItem(KEY+'lang');document.documentElement.lang=l==='de'||l==='en'?l:((navigator.language||'de').slice(0,2)==='de'?'de':'en')}catch(e){}</script>
+ const q=new URLSearchParams(location.search).get('lang'),l=q==='de'||q==='en'?q:localStorage.getItem(KEY+'lang');document.documentElement.lang=l==='de'||l==='en'?l:((navigator.language||'de').slice(0,2)==='de'?'de':'en')}catch(e){}</script>
 <style>
 /* Schrift: Raleway (SIL OFL 1.1), verkleinert wie im Webinterface als "ScopeClock Sans";
    selbst gehostet in fonts/ (aus font.h, tools/gen_demo.py) – kein Abruf von Google Fonts */

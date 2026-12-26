@@ -1,16 +1,19 @@
-# ESP32 Oscilloscope Clock – v2.0 (dual core, NTP, OLED)
+# Oscilloscope Clock
 
 🇩🇪 [Deutsch](README.md) · 🇬🇧 **English**
 
-<p align="center"><img src="docs/images/oszilloskop_uhr.png" alt="The clock on the oscilloscope" width="380"></p>
-
-A vector clock for an oscilloscope in X/Y mode, based on an idea by Mauro Pintus (see [Origin](#origin)).
+A vector clock for an oscilloscope in X/Y mode, based on an idea by Mauro Pintus (see [Origin](#origin-and-licenses)).
 Adapted for an ESP32-WROOM-32U DevKitC V4 with external antenna, BNC outputs, ABS enclosure and an
 optional 2.42" OLED.
 
-### Links & documents
-- **[Project page](https://h0lzh0lz.github.io/esp32-oszi-clock/)** – overview and full documentation in the browser
-- **[Test page](https://h0lzh0lz.github.io/esp32-oszi-clock/demo/)** – try the web interface, all values are simulated
+<p align="center"><img src="docs/images/oszilloskop_uhr.png" alt="The clock on the oscilloscope" width="380"></p>
+
+**[Project page with browser installation](https://h0lzh0lz.github.io/esp32-oszi-clock/?lang=en)** · **[Demo](https://h0lzh0lz.github.io/esp32-oszi-clock/demo/?lang=en)**
+
+> **Status:** version 2.0, tested on real hardware.
+
+## Documents
+
 - **[Install firmware](https://h0lzh0lz.github.io/esp32-oszi-clock/#kap6)** – write it to the ESP32 straight from the browser (Chrome/Edge on a PC), no Arduino software needed · [Sketch as ZIP](docs/firmware/ESP32_OscilloscopeClock_v2.0.zip) for the Arduino Cloud Editor
 - **[Documentation (PDF)](docs/ESP32_Oscilloscope_Clock_Documentation.pdf)** – assembly guide, 1:1 drilling template, operation · [German](docs/ESP32_Oscilloscope_Clock_Dokumentation.pdf)
 - **[Hardware](HARDWARE.en.md)** – parts list with links, wiring, enclosure
@@ -21,36 +24,8 @@ Web interface, OLED and log can be switched between German and English („Sprac
 This documentation quotes the German labels and adds the English label in parentheses, e.g.
 „Einstellungen“ (Settings).
 
-### Contents
-- [Pictures](#pictures)
-- [Features](#features)
-- [Quick start (Arduino IDE 2.x)](#quick-start-arduino-ide-2x)
-- [Operation](#operation)
-- [Status and tests](#status-and-tests)
-- [Origin](#origin)
+## Features
 
-### Pictures
-
-The oscilloscope and OLED pictures were generated on a PC from the real firmware data, the web interface
-pictures are screenshots of the page. Photos of the finished device will follow once the prototype is built.
-
-**The five dials and the test pattern** – switch by swiping over the preview in the web interface; tapping shows the clock full screen
-
-<img src="docs/images/oszilloskop_zifferblaetter_en.png" alt="Dials" width="100%">
-
-**Web interface on a phone** – start view light and dark, side menu
-
-<img src="docs/images/web_uebersicht_en.png" alt="Web interface on a phone" width="100%">
-
-**Wiring** – all wires go into the screw terminals of the breakout board, the real-time clock is optional
-
-<img src="docs/images/verdrahtung_en.svg" alt="Wiring" width="100%">
-
-**Division of the firmware between the two cores**
-
-<img src="docs/images/software_en.svg" alt="Software" width="560">
-
-### Features
 - **Core 1** does nothing but generate the X/Y signals (GPIO25/26) – no pauses, no locks.
 - **Core 0** handles Wi-Fi, NTP and the OLED. Wi-Fi and the display bus are initialised there so
   that their interrupts never disturb the drawing path.
@@ -98,7 +73,29 @@ pictures are screenshots of the page. Photos of the finished device will follow 
   oscilloscope on the 1.9″ display of the ESP32-S3 – three views (landscape, landscape with month calendar, portrait) and five
   glow colours, switched with the two buttons, installed in the browser (documentation section 6.5).
 
-### Quick start (Arduino IDE 2.x)
+## Pictures
+
+The oscilloscope and OLED pictures were generated on a PC from the real firmware data, the web interface
+pictures are screenshots of the page. Photos of the finished device will follow.
+
+**The five dials and the test pattern** – switch by swiping over the preview in the web interface; tapping shows the clock full screen
+
+<img src="docs/images/oszilloskop_zifferblaetter_en.png" alt="Dials" width="100%">
+
+**Web interface on a phone** – start view light and dark, side menu
+
+<img src="docs/images/web_uebersicht_en.png" alt="Web interface on a phone" width="100%">
+
+**Wiring** – all wires go into the screw terminals of the breakout board, the real-time clock is optional
+
+<img src="docs/images/verdrahtung_en.svg" alt="Wiring" width="100%">
+
+**Division of the firmware between the two cores**
+
+<img src="docs/images/software_en.svg" alt="Software" width="560">
+
+## Installation
+
 The easiest way needs no Arduino software: [Install firmware](https://h0lzh0lz.github.io/esp32-oszi-clock/#kap6) writes the ready-made firmware straight from the browser to the ESP32 (Chrome/Edge on a PC). The Arduino IDE is only needed if you want to change the firmware yourself:
 
 1. Boards manager: install **esp32 by Espressif** (2.0.x or 3.x), board **ESP32 Dev Module**.
@@ -131,7 +128,7 @@ The start values of all settings (time zone, pins, dial, beam dwell time, oscill
 are in `ESP32_OscilloscopeClock_v2.0/config.h`. At run time it is easier to change them in the web
 interface.
 
-### Operation
+## Operation
 
 | Task | How |
 |---|---|
@@ -150,7 +147,8 @@ interface.
 | Clear the log | „Protokoll“ section → „Leeren“ (Clear) |
 | Troubleshooting | „Protokoll“ (log) section of the web interface, or the serial monitor (115200 baud) |
 
-### Status and tests
+## Status and tests
+
 **Real build** with Arduino CLI 1.6.0, board “ESP32 Dev Module”, default partition scheme
 (1.25 MB program), all warnings enabled. It builds without errors and without warnings:
 
@@ -171,9 +169,7 @@ scrolling, light and dark theme.
 **Tested on real hardware, the clock works.** Typical adjustments for the first start-up are described in
 [HARDWARE.en.md](HARDWARE.en.md) and [SOFTWARE.en.md](SOFTWARE.en.md).
 
----
-
-## Origin
+## Origin and licenses
 
 The idea comes from the **ESP32 Oscilloscope Clock by Mauro Pintus** (Milan 2018):
 https://github.com/maurohh/ESP32_OscilloscopeClock – many thanks!
@@ -186,7 +182,6 @@ The web interface font is a reduced version of **Raleway** (Copyright 2010 The R
 Authors, SIL Open Font License 1.1 – licence text in [fonts/OFL.txt](fonts/OFL.txt)). Because the
 OFL requires a different name for modified versions, it is called “ScopeClock Sans” here.
 
-## License
 MIT License, © 2026 Christian Holz – see [LICENSE](LICENSE) (English text with a German translation). Use, modification and redistribution are
 allowed as long as the copyright notice is kept. The font (fonts/) and ESP Web Tools (docs/ewt/) have their
 own licenses (SIL OFL 1.1 and Apache 2.0).
