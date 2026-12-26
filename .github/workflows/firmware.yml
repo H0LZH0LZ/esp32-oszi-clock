@@ -37,6 +37,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # ganze Historie, daraus entsteht die Version (tools/version.py)
 
       - uses: arduino/setup-arduino-cli@v2
 
@@ -54,13 +56,13 @@ jobs:
 
       - name: Kompilieren (ohne Warnungen)
         run: |
-          arduino-cli compile --fqbn esp32:esp32:esp32 --warnings all --build-path build \
+          arduino-cli compile --fqbn esp32:esp32:esp32 --build-property "compiler.cpp.extra_flags=-DBUILD_VERSION=$(python3 tools/version.py scope)" --warnings all --build-path build \
             ESP32_OscilloscopeClock_v2.0 2>&1 | tee compile.log
           if grep -iq "warning:" compile.log; then echo "::error::Der Build erzeugt Warnungen"; exit 1; fi
 
       - name: Display-Uhr T-Display-S3 kompilieren (ohne Warnungen)
         run: |
-          arduino-cli compile --fqbn esp32:esp32:lilygo_t_display_s3 --warnings all --build-path build_s3 \
+          arduino-cli compile --fqbn esp32:esp32:lilygo_t_display_s3 --build-property "compiler.cpp.extra_flags=-DBUILD_VERSION=$(python3 tools/version.py s3)" --warnings all --build-path build_s3 \
             ESP32S3_TDisplayClock 2>&1 | tee compile_s3.log
           if grep -iq "warning:" compile_s3.log; then echo "::error::Der Build der Display-Uhr erzeugt Warnungen"; exit 1; fi
 

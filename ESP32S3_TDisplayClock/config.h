@@ -6,6 +6,13 @@
 #pragma once
 
 #define FW_VERSION "1.0"
+// Grundversion, die letzte Stelle zählt der Bau selbst hoch: tools/version.py
+#ifdef BUILD_VERSION
+#define VERSION_TEXT_(x) #x
+#define VERSION_TEXT(x) VERSION_TEXT_(x)
+#undef FW_VERSION
+#define FW_VERSION VERSION_TEXT(BUILD_VERSION)
+#endif
 
 // ---- Uhrzeit -----------------------------------------------------------------
 #define TZ_INFO      "CET-1CEST,M3.5.0,M10.5.0/3"   // POSIX-Zeitzone (Mitteleuropa)

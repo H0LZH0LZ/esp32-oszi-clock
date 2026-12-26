@@ -26,9 +26,12 @@ Aufruf (nach dem Kompilieren mit Standard-Partitionsschema, Board "ESP32 Dev Mod
 """
 import json
 import os
+import re
 import shutil
 import sys
 import zipfile
+
+from version import version
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKETCH = 'ESP32_OscilloscopeClock_v2.0'
@@ -70,7 +73,7 @@ def s3(build):
                               (sk + '.ino.bin', 'firmware.bin', 0x10000)]:
         shutil.copyfile(os.path.join(build, src), os.path.join(out, name))
         parts.append({'path': name, 'offset': offset})
-    manifest = {'name': 'ESP32 Oscilloscope Clock – Display-Uhr T-Display-S3', 'version': '1.0',
+    manifest = {'name': 'ESP32 Oscilloscope Clock – Display-Uhr T-Display-S3', 'version': version('s3'),
                 'new_install_prompt_erase': True, 'builds': [{'chipFamily': 'ESP32-S3', 'parts': parts}]}
     with open(os.path.join(out, 'manifest.json'), 'w') as f:
         json.dump(manifest, f, indent=2)
@@ -97,13 +100,20 @@ def main():
 
     manifest = {
         'name': 'ESP32 Oscilloscope Clock',
-        'version': '2.0',
+        'version': version('scope'),
         'new_install_prompt_erase': True,
         'builds': [{'chipFamily': 'ESP32', 'parts': parts}],
     }
     with open(os.path.join(OUT, 'manifest.json'), 'w') as f:
         json.dump(manifest, f, indent=2)
         f.write('\n')
+
+    # Version oben auf der Projektseite
+    page = os.path.join(ROOT, 'docs', 'index.html')
+    with open(page, encoding='utf-8') as f:
+        text = f.read()
+    with open(page, 'w', encoding='utf-8') as f:
+        f.write(re.sub(r'(<span class="ver">v)[^<]*', r'\g<1>' + version('scope'), text))
 
     zpath = sketch_zip(SKETCH, OUT)
 

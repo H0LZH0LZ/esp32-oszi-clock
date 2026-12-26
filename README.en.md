@@ -10,7 +10,7 @@ optional 2.42" OLED.
 
 **[Project page with browser installation](https://h0lzh0lz.github.io/esp32-oszi-clock/?lang=en)** · **[Demo](https://h0lzh0lz.github.io/esp32-oszi-clock/demo/?lang=en)**
 
-> **Status:** version 2.0, tested on real hardware.
+> **Status:** tested on real hardware.
 
 ## Documents
 
@@ -168,6 +168,10 @@ iPhone screen size against mocked clock interfaces: no JavaScript errors, no hor
 scrolling, light and dark theme.
 **Tested on real hardware, the clock works.** Typical adjustments for the first start-up are described in
 [HARDWARE.en.md](HARDWARE.en.md) and [SOFTWARE.en.md](SOFTWARE.en.md).
+
+### Version
+
+The last digit counts by itself: every commit that changes code or web pages raises it by one, pure text and documentation changes do not. For a bigger step, set the base version `FW_VERSION` in `ESP32_OscilloscopeClock_v2.0/ESP32_OscilloscopeClock_v2.0.ino` by hand, for example to `1.3.0`. `python3 tools/version.py` shows the current number.
 
 ## Origin and licenses
 

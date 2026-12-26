@@ -147,7 +147,14 @@ struct StoredNet {
   #error "Dieses Projekt benötigt einen klassischen ESP32 (mit DAC an GPIO25/26). Board: 'ESP32 Dev Module'."
 #endif
 
-#define FW_VERSION "2.0"
+#define FW_VERSION "2.0.1"
+// Grundversion, die letzte Stelle zählt der Bau selbst hoch: tools/version.py
+#ifdef BUILD_VERSION
+#define VERSION_TEXT_(x) #x
+#define VERSION_TEXT(x) VERSION_TEXT_(x)
+#undef FW_VERSION
+#define FW_VERSION VERSION_TEXT(BUILD_VERSION)
+#endif
 
 //*****************************************************************************
 // Gemeinsamer Zustand zwischen den Tasks / Kernen

@@ -10,7 +10,7 @@ optionalem 2,42"-OLED.
 
 **[Projektseite mit Installation im Browser](https://h0lzh0lz.github.io/esp32-oszi-clock/?lang=de)** · **[Demo](https://h0lzh0lz.github.io/esp32-oszi-clock/demo/?lang=de)**
 
-> **Stand:** Version 2.0, auf echter Hardware getestet.
+> **Stand:** auf echter Hardware getestet.
 
 ## Dokumente
 
@@ -158,6 +158,10 @@ wurde in Chromium mit iPhone-Bildschirmgröße gegen nachgebildete Schnittstelle
 getestet: ohne JavaScript-Fehler, ohne seitliches Scrollen, im hellen und im dunklen Design.
 **Auf echter Hardware getestet, die Uhr läuft.** Typische Stellschrauben für die Inbetriebnahme stehen in
 [HARDWARE.md](HARDWARE.md) und [SOFTWARE.md](SOFTWARE.md).
+
+### Version
+
+Die letzte Stelle zählt von selbst: Jeder Commit mit einer Änderung an Code oder Webseite erhöht sie um eins, reine Text- und Doku-Änderungen nicht. Für einen größeren Schritt setzt man die Grundversion `FW_VERSION` in `ESP32_OscilloscopeClock_v2.0/ESP32_OscilloscopeClock_v2.0.ino` von Hand, zum Beispiel auf `1.3.0`. `python3 tools/version.py` zeigt die aktuelle Nummer.
 
 ## Herkunft und Lizenzen
 
