@@ -17,6 +17,7 @@ Analoge Uhr auf dem Oszilloskop, dazu eine Display-Uhr für das LILYGO T-Display
 - **Zeitzonen:** `zones.h` ist in allen Projekten dieselbe Datei (hier in beiden Sketchen). Neue Zonen in `esp32-DigitalRain-Matrix/tools/make_zones.py` nur hinten anfügen, dort erzeugen und testen (`tests/test_zones.py`), dann kopieren.
 - **Display-Uhr im Browser:** `bash tools/build_s3_demo.sh` baut `docs/display/` und `ESP32S3_TDisplayClock/webpage.h` aus `web/display/` und dem Code der Firmware, die Übersichtsseite bindet es ein. Nach Änderungen an `ESP32S3_TDisplayClock/` ausführen.
 - **Board zeichnen:** T-Display-S3 wie auf den Produktfotos: Platine schwarz, blau ist nur der Streifen am Display. Die Zeichnung steckt als SVG in `docs/schnellstart/*.html` und als CSS-Hintergrund der Anzeige auf der Projektseite, von dort kopieren.
+- **Tasten am gezeichneten Board** (Wunsch des Nutzers): Auf Projektseite und Demo bedient man BOOT und KEY direkt am gemalten Board, darunter stehen nur zwei Textzeilen und keine Knöpfe. Das macht `tasten.js`, in allen Projekten dieselbe Datei; Änderungen in alle übernehmen. Auf dem Gerät selbst bleiben die Knöpfe, dort ist kein Board gezeichnet.
 - **Schnellstart ohne Installationswege:** Schritt 1 verweist nur auf die Links der Projektseite.
 - **Links**, die von der Seite wegführen, öffnen einen neuen Tab, Sprünge innerhalb der Seite nicht.
 - **Drei Lademöglichkeiten** immer anbieten, in README und Projektseite: im Browser, Arduino IDE, PlatformIO.

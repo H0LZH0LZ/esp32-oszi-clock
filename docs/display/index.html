@@ -462,4 +462,6 @@ async function loadStatus(){clearTimeout(stT);
  }catch(e){}
  clearTimeout(stT);stT=setTimeout(loadStatus,document.hidden?20000:5000)}
 setLang(lang,true);call('/api/time',{t:Date.now()});loadStatus();spy();
-</script></body></html>
+</script><script src="tasten.js"></script>
+<script>boardKeys.demo('.pcb','#kBoot','#kKey')</script>
+</body></html>

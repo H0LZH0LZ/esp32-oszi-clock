@@ -35,6 +35,8 @@ OUT.mkdir(parents=True, exist_ok=True)
 demo = page.replace("<script>/*CLOCK*/</script>\n", "").replace("/*MOCK*/", (WEB / "mock.js").read_text(encoding="utf-8")).replace("<!--DEMO-->", DEMO)
 demo = demo.replace("<title>Oszi-Uhr</title>", "<title>Oszi-Uhr – Demo der Display-Uhr</title>")
 demo = demo.replace("</head>", "<style>\n" + (WEB / "board.css").read_text(encoding="utf-8") + "</style></head>", 1)
+demo = demo.replace("</body>", "<script src=\"tasten.js\"></script>\n<script>boardKeys.demo('.pcb','#kBoot','#kKey')</script>\n</body>", 1)
 (OUT / "index.html").write_text(demo, encoding="utf-8")
+shutil.copy(WEB / "tasten.js", OUT / "tasten.js")   # Tasten am gezeichneten Board
 shutil.copy(WEB / "font.woff2", OUT / "font.woff2")
 print(f"webpage.h (S3): {len(device.encode())} Bytes, komprimiert {len(gz)}")
