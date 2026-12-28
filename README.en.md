@@ -173,7 +173,7 @@ scrolling, light and dark theme.
 
 ### Version
 
-The last digit counts by itself: every commit that changes code or web pages raises it by one, pure text and documentation changes do not. For a bigger step, set the base version `FW_VERSION` in `ESP32_OscilloscopeClock_v2.0/ESP32_OscilloscopeClock_v2.0.ino` by hand, for example to `1.3.0`. `python3 tools/version.py` shows the current number.
+The first digit shows the status: `0` not yet tested on the board, `1` tested, `2` tested and based on someone else’s project. The middle one counts larger changes, the last one smaller ones. It counts by itself: every commit that changes code or web pages raises it by one, pure text and documentation changes do not. For a larger change, set the base version `FW_VERSION` in `ESP32_OscilloscopeClock_v2.0/ESP32_OscilloscopeClock_v2.0.ino` by hand, for example to `1.3.0`. `python3 tools/version.py` shows the current number.
 
 ## Origin and licenses
 
