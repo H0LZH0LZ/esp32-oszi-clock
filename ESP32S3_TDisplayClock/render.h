@@ -299,10 +299,10 @@ static void renderMessage(const View &v, const char *const *lines, int n)
   memset(I, 0, (size_t)W * H);
   if (v.layout == 2) {
     dial({4, 38, 162}, v.dial, 0, 0, 0, false);
-    for (int i = 0; i < n; i++) text(i ? F12 : F15, 85, 236 + i * 20, lines[i], i ? 210 : 255, 1);
+    for (int i = 0; i < n; i++) text(i ? F12 : dateFont(lines[i], 156), 85, 236 + i * 20, lines[i], i ? 210 : 255, 1);
   } else {
     dial({4, 4, 162}, v.dial, 0, 0, 0, false);
-    for (int i = 0; i < n; i++) text(i ? F12 : F15, 244, 60 + i * 20, lines[i], i ? 210 : 255, 1);
+    for (int i = 0; i < n; i++) text(i ? F12 : dateFont(lines[i], 140), 244, 60 + i * 20, lines[i], i ? 210 : 255, 1);   // erste Zeile: zu breit → kleinere Schrift
   }
 }
 

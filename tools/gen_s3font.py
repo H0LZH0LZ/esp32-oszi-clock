@@ -16,7 +16,7 @@ SRC = ROOT / 'fonts' / 'Raleway-VF.ttf'
 WEIGHT = 300
 
 DIGITS = '0123456789: '
-FULL = (''.join(chr(i) for i in range(0x20, 0x7F)) + 'äöüÄÖÜß–·')
+FULL = (''.join(chr(i) for i in range(0x20, 0x7F)) + 'äöüÄÖÜß–·…°×„“‘’')
 # Name, Pixelgröße, Zeichenvorrat (große Größen nur für die Uhrzeit)
 SIZES = [('F34', 34, DIGITS), ('F30', 30, DIGITS), ('F22', 22, DIGITS),
          ('F15', 15, FULL), ('F12', 12, FULL), ('F9', 9, FULL)]
